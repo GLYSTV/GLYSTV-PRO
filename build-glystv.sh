@@ -414,7 +414,7 @@ public class NativePlayerPlugin extends Plugin {
 
   /* Controles en pantalla completa (TV en vivo) */
   private LinearLayout ctl;
-  private TextView tTitle, tAspect, tAudio, bFav, bFull;
+  private TextView tTitle, tAspect, tAudio, bFav, bFull, tLive;
   private String title = "";
   private boolean fav = false, muted = false;
   private int aspectMode = 0, audioIdx = -1;
@@ -618,6 +618,11 @@ public class NativePlayerPlugin extends Plugin {
       @Override
       public void onPlaybackStateChanged(int st) {
         if (st == Player.STATE_READY) rememberFormat(playingUrl);
+      }
+
+      @Override
+      public void onVideoSizeChanged(androidx.media3.common.VideoSize vs) {
+        refreshQuality();
       }
     });
     pview = new PlayerView(getActivity());
@@ -869,6 +874,7 @@ public class NativePlayerPlugin extends Plugin {
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
     TextView tTime = new TextView(a);
+    tLive = tTime;
     tTime.setText("● EN VIVO");
     tTime.setTextColor(Color.rgb(255, 80, 90));
     tTime.setTextSize(16);
@@ -905,8 +911,19 @@ public class NativePlayerPlugin extends Plugin {
     updateLabels();
   }
 
+  private void refreshQuality() {
+    if (tLive == null) return;
+    String q = "";
+    try {
+      androidx.media3.common.VideoSize vs = player != null ? player.getVideoSize() : null;
+      if (vs != null && vs.width > 0 && vs.height > 0) q = "   " + vs.height + "p · " + vs.width + "×" + vs.height;
+    } catch (Exception e) { /* opcional */ }
+    tLive.setText("● EN VIVO" + q);
+  }
+
   private void showCtl() {
     if (ctl == null || holder == null) return;
+    refreshQuality();
     ctl.setVisibility(View.VISIBLE);
     if (tTitle != null && full) tTitle.setVisibility(View.VISIBLE);
     holder.removeCallbacks(hideCtl);
