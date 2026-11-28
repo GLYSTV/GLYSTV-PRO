@@ -1853,7 +1853,7 @@ else if(k=='ArrowRight'&&!live){e.preventDefault();vid.currentTime+=OP.skip;wake
 else if(k=='Enter'||k==' '){e.preventDefault();vid.paused?vid.play():vid.pause();wake()}
 else if(k=='ArrowUp'){e.preventDefault();$('pvI').click();wake()}},true);
 /* velocidad de descarga */
-setInterval(function(){var e=$('pvSp');if(!e)return;e.textContent=(hls&&!vid.paused&&hls.bandwidthEstimate)?(hls.bandwidthEstimate/8388608).toFixed(1)+'MB/S':''},1000);
+setInterval(function(){var e=$('pvSp');if(!e)return;var w=vid.videoWidth|0,h=vid.videoHeight|0,q=(w&&h&&!vid.paused)?h+'p · '+w+'×'+h:'',m=(hls&&!vid.paused&&hls.bandwidthEstimate)?(hls.bandwidthEstimate/8388608).toFixed(1)+'MB/S':'';e.textContent=[q,m].filter(Boolean).join(' · ')},1000);
 
 /* ---------- Canal anterior / siguiente / último canal / recordar canal ---------- */
 var PV={cur:null,prev:null,list:[]};
