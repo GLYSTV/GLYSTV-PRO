@@ -886,6 +886,7 @@ html body #home #hch .home-card-name{display:-webkit-box!important;-webkit-box-o
 <div id="tiles"></div>
 <div id="hch"></div>
 <div id="ybar"><button type="button" data-yb="q"><i class="yq">4K</i>Ultra HD / 4K</button><button type="button" data-yb="radio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio Cristiana</button><button type="button" data-yb="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z"/></svg>Mi Lista</button><button type="button" data-yb="share"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg>Comparte la Fe</button></div>
+<div id="gfoot"><svg viewBox="0 0 24 24" class="gfi" id="gfCalI" style="display:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="gfE"></span><span class="gsp"></span><svg viewBox="0 0 24 24" class="gfi"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="gfT"></b><i class="gdv"></i><span id="gfD"></span></div>
 </div>
 <div id="featuredModal" aria-hidden="true"><div class="featured-box"><h2>⭐ Mis canales destacados</h2><p>Agrega canales de tu lista, quítalos o cambia su orden. Los cambios se guardan en este perfil.</p><div class="featured-add"><select id="featuredSelect"><option value="">Seleccionar canal…</option></select><button class="btn" id="featuredAdd">Agregar</button></div><div class="featured-list" id="featuredList"></div><div class="featured-actions"><button class="btn g" id="featuredClose">Cerrar</button></div></div></div>
 <div id="br" class="hide">
@@ -3108,5 +3109,47 @@ html body #home #hch .home-hero.yhero .yh-btn{animation:yhBtn 2.6s ease-in-out i
 })();
 </script>
 <style id="glystv-brel">#br .brtop #bRel{display:flex!important}#br .brtop #bRel.spin svg{animation:glRel 1s linear infinite}@keyframes glRel{to{transform:rotate(360deg)}}</style>
+<style id="glystv-home-black">
+/* Inicio: negro con acentos azules. Banner, menú en tarjetas, listas y pie con vencimiento y hora */
+#gfoot{display:none}
+@media(min-width:701px){
+html body #home:not(.hide){display:flex!important;flex-direction:column!important;overflow-x:hidden!important;overflow-y:auto!important;min-height:0!important;background:radial-gradient(900px 380px at 50% 112%,rgba(30,100,255,.38),transparent 65%),radial-gradient(700px 300px at 85% -8%,rgba(30,100,255,.22),transparent 62%),#000!important}
+html body #home .hd{order:0;flex:0 0 auto!important}
+html body #home #hch{display:contents!important}
+html body #home #hch>.home-hero{order:1;align-self:stretch;width:auto!important;margin:8px 20px 0!important;flex:0 0 auto}
+html body #home #tiles{order:2;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:10px!important;padding:12px 20px 6px!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;flex:0 0 auto!important;overflow:visible!important;margin:0!important}
+html body #home #tiles::after{display:none!important;content:none!important}
+html body #home #hch>*:not(.home-hero){order:3;width:auto!important;max-width:none!important;box-sizing:border-box;margin-left:20px!important;margin-right:20px!important}
+html body #home #ybar{order:90;position:static!important;display:grid!important;margin:10px 8px 0!important}
+html body #home #gfoot{order:99;position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:auto;padding:9px 22px;background:linear-gradient(180deg,rgba(0,0,0,.85),#000);border-top:1px solid rgba(60,130,255,.45);color:#fff;font-size:clamp(12px,1.25vw,16px);flex:0 0 auto;box-shadow:0 -8px 24px rgba(20,80,230,.22)}
+#gfoot .gfi{width:22px;height:22px;fill:none;stroke:#8cc2ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#gfoot .gsp{flex:1}#gfoot b{font-size:1.2em}#gfoot .gdv{width:1px;height:20px;background:#fff6}
+html body #home #tiles .tile[data-h]{order:0;flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:8px!important;min-height:clamp(86px,16vh,120px)!important;height:auto!important;padding:10px 6px!important;white-space:normal!important;background:linear-gradient(165deg,#0c1426,#000 78%)!important;border:1px solid rgba(60,130,255,.55)!important;border-radius:18px!important;color:#fff!important;box-shadow:0 0 14px rgba(30,100,255,.22),0 6px 18px rgba(0,0,0,.6)!important;transition:transform .15s,box-shadow .15s}
+html body #home #tiles .tile[data-h=home]{order:1!important}html body #home #tiles .tile[data-h=live]{order:2!important}html body #home #tiles .tile[data-h=vod]{order:3!important}html body #home #tiles .tile[data-h=series]{order:4!important}html body #home #tiles .tile[data-h=fav]{order:5!important}html body #home #tiles .tile[data-h=music]{order:6!important}html body #home #tiles .tile[data-h=radio]{order:7!important}html body #home #tiles .tile[data-h=resume]{order:8!important}html body #home #tiles .tile[data-h=pl]{order:9!important}
+html body #home #tiles .tile[data-h] .ti{width:auto!important;height:auto!important;border:0!important;border-radius:0!important;background:none!important;display:grid;place-items:center}
+html body #home #tiles .tile[data-h] .ti svg{width:clamp(26px,3.2vw,40px)!important;height:clamp(26px,3.2vw,40px)!important;stroke:#fff!important}
+html body #home #tiles .tile[data-h]>div{flex:0 0 auto!important;text-align:center!important}
+html body #home #tiles .tile[data-h] b{font-size:clamp(10px,1.1vw,14px)!important;line-height:1.15;white-space:normal!important;overflow:visible!important;text-transform:uppercase;letter-spacing:.2px;color:#fff!important}
+html body #home #tiles .tile[data-h=live]::after{top:8px!important;right:10px!important;transform:none!important}
+html body #home #tiles .tile[data-h]:focus,html body #home #tiles .tile[data-h]:focus-visible,html body #home #tiles .tile[data-h]:hover,html body #home #tiles .tile[data-h].tv-focus{background:linear-gradient(165deg,#2f8bff,#0f47c9)!important;outline:3px solid #fff!important;outline-offset:2px;transform:translateY(-2px) scale(1.05);box-shadow:0 0 26px rgba(47,139,255,.75)!important}
+html body #home .hd #gsB{width:auto!important;padding:0 18px!important;border-radius:999px!important;border:1.5px solid rgba(90,150,255,.7)!important;background:rgba(10,16,34,.8)!important}
+html body #home .hd #gsB::after{content:"Buscar";margin-left:8px;font-size:14px;font-weight:600;color:#fff}
+}
+</style>
+<script>
+/* Pie del inicio: vencimiento de la cuenta y hora */
+(function(){
+var M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],ML=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function tick(){try{var d=new Date(),h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12||12;var t=document.getElementById('gfT'),dt=document.getElementById('gfD');
+if(t)t.textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+' '+ap;if(dt)dt.textContent=M[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()}catch(e){}}
+tick();setInterval(tick,5000);
+var asked='';
+function exp(){try{var e=document.getElementById('gfE'),ic=document.getElementById('gfCalI');if(!e)return;var ss=window.S&&S.sess;
+if(!ss||!ss.s||!ss.u||!ss.p){e.textContent='';if(ic)ic.style.display='none';return}
+var key=ss.s+'|'+ss.u;if(asked===key)return;asked=key;e.textContent='';if(ic)ic.style.display='none';
+apiRaw('').then(function(r){var ui=r&&r.user_info,x=ui&&ui.exp_date;if(x==null||x===''||x==='null')return;var d=new Date(+x*1000);if(isNaN(d))return;
+e.innerHTML='EXPIRACIÓN: <b>'+ML[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()+'</b>';if(ic)ic.style.display=''}).catch(function(){})}catch(x){}}
+setInterval(exp,4000);setTimeout(exp,1500)})();
+</script>
 </body>
 </html>
