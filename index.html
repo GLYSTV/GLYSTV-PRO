@@ -1425,12 +1425,16 @@ function refocus(){if($('br').classList.contains('hide'))return;var e=(S.fi!=nul
 function setFs(on,fromPop){
 if(on===pv.classList.contains('fsx'))return;
 pv.classList.toggle('fsx',on);
-if(on){try{history.pushState({fs:1},'')}catch(e){}try{(pv.requestFullscreen||pv.webkitRequestFullscreen||function(){}).call(pv)}catch(e){}}
-else{try{if(document.fullscreenElement===pv)document.exitFullscreen()}catch(e){}if(!fromPop)try{history.back()}catch(e){}
+if(on){try{history.pushState({fs:1},'')}catch(e){}
+try{var ff=pv.requestFullscreen||pv.webkitRequestFullscreen;
+if(ff){var rr=ff.call(pv),lk=function(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}};if(rr&&rr.then)rr.then(lk).catch(function(){});else lk()}
+else if(vid.webkitEnterFullscreen){vid.webkitEnterFullscreen()}}catch(e){}}
+else{try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement===pv)document.exitFullscreen()}catch(e){}if(!fromPop)try{history.back()}catch(e){}
 setTimeout(refocus,80);
 /* El video continúa reproduciéndose; en películas/series queda flotando. */
 }
 }
+try{vid.addEventListener('webkitendfullscreen',function(){if(pv.classList.contains('fsx'))setFs(false)})}catch(e){}
 /* ---- controles ---- */
 function fmt(s){if(!isFinite(s))return'00:00';s=Math.floor(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':':'')+p2(m)+':'+p2(s%60)}
 function upd(){var live=!isFinite(vid.duration)||(S.cur&&S.cur.type=='live');$('pvB').style.visibility=live?'hidden':'visible';
