@@ -5,6 +5,7 @@ set -euo pipefail
 rm -rf www android
 mkdir www
 cp index.html www/
+[ -f manifest.webmanifest ] && cp manifest.webmanifest www/ || true
 for asset in banner-inicio.jpg banner.png icono.png; do
   [ -f "$asset" ] && cp "$asset" www/ || true
 done
@@ -58,6 +59,7 @@ cat > $PKG/MainActivity.java <<'JAVA'
 package com.glystv.app;
 
 import android.os.Bundle;
+import android.view.View;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -80,6 +82,8 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(RemoteSetupPlugin.class);
     registerPlugin(ApkUpdaterPlugin.class);
     super.onCreate(savedInstanceState);
+    // GLYSTV-PRO: modo inmersivo en TODA la aplicación (no solo en el reproductor).
+    applyImmersiveMode();
     try {
       String last = crashSp.getString("last", "");
       if (!last.isEmpty()) {
@@ -91,6 +95,22 @@ public class MainActivity extends BridgeActivity {
             .show();
       }
     } catch (Throwable x) { /* nada */ }
+  }
+
+  private void applyImmersiveMode() {
+    final int flags = View.SYSTEM_UI_FLAG_FULLSCREEN
+        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+    getWindow().getDecorView().setSystemUiVisibility(flags);
+  }
+
+  @Override
+  public void onWindowFocusChanged(boolean hasFocus) {
+    super.onWindowFocusChanged(hasFocus);
+    if (hasFocus) applyImmersiveMode();
   }
 
   @Override

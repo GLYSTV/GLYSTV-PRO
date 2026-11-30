@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "GLYSTV-PRO",
+  "short_name": "GLYSTV-PRO",
+  "description": "GLYSTV-PRO - TV en vivo, películas y series",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "landscape",
+  "background_color": "#080608",
+  "theme_color": "#0b4fd1",
+  "icons": [
+    { "src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
