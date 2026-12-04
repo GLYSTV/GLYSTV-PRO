@@ -30,3 +30,14 @@ Actualización de interfaz: la lista muestra tandas de 12 elementos; las columna
 Banner de inicio ("Con Dios todo es posible")
 - La imagen es el archivo suelto banner-inicio.jpg (1266 x 230), no está dentro de index.html.
 - Para cambiarla algún día: reemplaza banner-inicio.jpg por otra imagen con el mismo nombre y de preferencia el mismo tamaño. La animación (zoom suave, destello de luz y botón que late) se aplica sola a la nueva imagen.
+
+
+v27 - Velocidad ULTRA
+- Servidores en carrera (gana el que autentica primero), cache local de canales (abre al instante y actualiza en segundo plano) y preconexion a los servidores.
+- Perfil de buffer "Ultra (mas rapido)" por defecto: arranca con 0,25 s y sigue llenando hasta 20 s. hls.js, VLC y MPV con arranque mas agil.
+- Si la conexion es inestable: Opciones > Buffer > Normal o Estable.
+
+v28 - Mis listas (como Ultra4K)
+- Boton "Listas" en el inicio y en el login: guarda varias cuentas, cambia entre ellas, elimina o agrega otra sin borrar ninguna (muestra "Activa").
+- Login: "Cargar lista M3U manualmente", "Mis listas guardadas" y "Volver sin cambiar de cuenta".
+- Una cuenta Xtream = un usuario (ya no se duplica si cambia el servidor).

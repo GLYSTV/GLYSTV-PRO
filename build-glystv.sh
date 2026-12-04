@@ -605,7 +605,8 @@ public class NativePlayerPlugin extends Plugin {
         .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
     androidx.media3.exoplayer.DefaultLoadControl pvLc =
         new androidx.media3.exoplayer.DefaultLoadControl.Builder()
-            .setBufferDurationsMs(10000, 25000, 500, 1500)
+            .setBufferDurationsMs(1500, 12000, 250, 1000)
+            .setPrioritizeTimeOverSizeThresholds(true)
             .build();
     player = new ExoPlayer.Builder(getActivity(), rf)
         .setLoadControl(pvLc)
@@ -1216,6 +1217,7 @@ public class PlayerActivity extends Activity {
     androidx.media3.exoplayer.DefaultLoadControl lc =
         new androidx.media3.exoplayer.DefaultLoadControl.Builder()
             .setBufferDurationsMs(bd[0], bd[1], bd[2], bd[3])
+            .setPrioritizeTimeOverSizeThresholds(true)
             .build();
 
     player = new ExoPlayer.Builder(this, rf)
@@ -2005,7 +2007,7 @@ public class PlayerActivity extends Activity {
   }
 
   /* ---- Buffer: 0 = Rápido (por defecto), 1 = Normal, 2 = Estable ---- */
-  private static final String[] BUF_NAMES = {"Rápido", "Normal", "Estable"};
+  private static final String[] BUF_NAMES = {"Ultra (más rápido)", "Normal", "Estable"};
 
   private int bufferProfile() {
     int v = getSharedPreferences("glystv_prefs", MODE_PRIVATE).getInt("buffer", 0);
@@ -2014,7 +2016,7 @@ public class PlayerActivity extends Activity {
 
   private static int[] bufferDurations(int profile) {
     switch (profile) {
-      case 0:  return new int[]{10000, 25000, 500, 1500};    /* Rápido: menos retraso en TV en vivo */
+      case 0:  return new int[]{2000, 20000, 250, 1000};     /* Ultra: arranque casi instantáneo y sigue llenando hasta 20 s */
       case 2:  return new int[]{30000, 120000, 2500, 5000};  /* Estable: internet lenta o 4K/8K */
       default: return new int[]{15000, 50000, 1000, 2500};   /* Normal: igual que antes */
     }
@@ -2810,9 +2812,9 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   private void startVlc() throws Exception {
     Class<?> cLib = Class.forName("org.videolan.libvlc.LibVLC");
     ArrayList<String> o = new ArrayList<>();
-    o.add("--network-caching=3000");
-    o.add("--live-caching=3000");
-    o.add("--file-caching=3000");
+    o.add("--network-caching=800");
+    o.add("--live-caching=800");
+    o.add("--file-caching=800");
     o.add("--http-reconnect");
     o.add("--http-user-agent=" + UA);
     libVlc = build(cLib, getApplicationContext(), o);
@@ -2825,7 +2827,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
 
     Class<?> cMedia = Class.forName("org.videolan.libvlc.Media");
     Object media = build(cMedia, libVlc, android.net.Uri.parse(curUrl));
-    try { call(media, "addOption", ":network-caching=3000"); } catch (Throwable t) { /* opcional */ }
+    try { call(media, "addOption", ":network-caching=800"); } catch (Throwable t) { /* opcional */ }
     try { call(media, "addOption", ":http-reconnect"); } catch (Throwable t) { /* opcional */ }
     try { call(media, "setHWDecoderEnabled", Boolean.TRUE, Boolean.FALSE); } catch (Throwable t) { /* opcional */ }
     call(vlcMp, "setMedia", media);
@@ -2915,9 +2917,16 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
       mpvOpt("ao", "audiotrack,opensles");
       mpvOpt("user-agent", UA);
       mpvOpt("cache", "yes");
-      mpvOpt("cache-secs", "20");
+      mpvOpt("cache-secs", "10");
       mpvOpt("demuxer-max-bytes", "67108864");
-      mpvOpt("network-timeout", "20");
+      mpvOpt("network-timeout", "15");
+      mpvOpt("cache-pause-initial", "no");
+      mpvOpt("cache-pause-wait", "0.5");
+      mpvOpt("demuxer-readahead-secs", "6");
+      mpvOpt("vd-lavc-fast", "yes");
+      mpvOpt("vd-lavc-threads", "4");
+      mpvOpt("audio-buffer", "0.2");
+      mpvOpt("stream-lavf-o", "reconnect=1,reconnect_streamed=1,reconnect_delay_max=3");
       mpvOpt("tls-verify", "no");
       mpvOpt("keep-open", "no");
       mpvOpt("idle", "yes");

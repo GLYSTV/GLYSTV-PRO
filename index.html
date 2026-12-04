@@ -902,7 +902,7 @@ html body #home #hch .home-card-name{display:-webkit-box!important;-webkit-box-o
 @media(max-width:720px){#tvLogin{grid-template-columns:1fr;gap:22px;padding:26px 0}.tvLoginBrand{gap:13px}.tvLogoMark{width:58px;height:58px;border-radius:17px;font-size:34px}.tvLogoText{font-size:30px}.tvTagline{font-size:13px}.tvLoginCard{max-width:520px;margin:auto}}
 </style>
 
-</head>
+<link rel="preconnect" href="https://aioplus.online" crossorigin><link rel="dns-prefetch" href="https://aioplus.online"><link rel="preconnect" href="https://superflash.ovh" crossorigin><link rel="dns-prefetch" href="https://superflash.ovh"><link rel="preconnect" href="https://deluxe-tv.online" crossorigin><link rel="dns-prefetch" href="https://deluxe-tv.online"></head>
 <body>
 <div id="intro" aria-hidden="true"><div class="ic"><div class="yi-logo"></div><div class="is">Fe que inspira… Contenido para toda la familia</div><div class="ib2"><i></i></div></div></div>
 <div id="login">
@@ -918,6 +918,7 @@ html body #home #hch .home-card-name{display:-webkit-box!important;-webkit-box-o
     <div id="loginStatus" role="status" aria-live="polite"></div>
     <div class="tvRemoteHint">Flechas: moverse <b>•</b> OK: seleccionar <b>•</b> Atrás: volver</div>
   </section>
+  <div class="tvLinks"><button type="button" class="tvLink" id="lkM3u" tabindex="0">Cargar lista M3U manualmente</button><button type="button" class="tvLink hide" id="lkLists" tabindex="0">☰ Mis listas guardadas</button><button type="button" class="tvLink hide" id="lkBack" tabindex="0">← Volver sin cambiar de cuenta</button></div>
 </div>
 <div class="lw" aria-hidden="true" style="display:none!important">
 <div class="brand"><div class="bi" role="img" aria-label="GLYSTV-PRO"></div><div><div class="bt"><span class="logo">-</span></div><div class="bs">IPTV Player</div></div></div>
@@ -960,7 +961,7 @@ html body #home #hch .home-card-name{display:-webkit-box!important;-webkit-box-o
 <div id="pick"><div class="logo" style="font-size:30px;font-weight:800">GLYSTV<span class="dash">-</span><span class="pro">Pro</span></div><p style="color:var(--m);margin-top:6px">¿Quién está viendo?</p><div class="pf" id="pfs"></div></div>
 <div id="app">
 <div id="home">
-<div class="hd"><button class="ib" id="hOut" title="Perfiles"></button><span class="logo" role="img" aria-label="GLYSTV-PRO"></span><span id="gname" role="img" aria-label="GLYSTV-PRO"><svg class="gplay" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gpb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5bc0ff"/><stop offset=".55" stop-color="#1e6bff"/><stop offset="1" stop-color="#0a2fb8"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="10" fill="url(#gpb)" stroke="#bfe0ff" stroke-width="1.4"/><path d="M5 8c4-4 22-5 30-1v9C25 11 12 11 5 17z" fill="#fff" opacity=".22"/><path d="M15 11.5v17l14-8.5z" fill="#fff"/></svg><span class="gl">GLYSTV</span><span class="gpw"><svg class="gcrown" viewBox="0 0 32 22" aria-hidden="true"><defs><linearGradient id="gcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".45" stop-color="#ffc928"/><stop offset="1" stop-color="#b97a06"/></linearGradient></defs><path d="M3 19 1.5 6.5l7 5.5L16 2l7.5 10 7-5.5L29 19z" fill="url(#gcg)" stroke="#7a4a00" stroke-width=".8" stroke-linejoin="round"/><rect x="3" y="19" width="26" height="2.4" rx="1" fill="#e0a010" stroke="#7a4a00" stroke-width=".6"/><circle cx="16" cy="2.6" r="1.7" fill="#6fc2ff"/><circle cx="1.5" cy="6" r="1.3" fill="#6fc2ff"/><circle cx="30.5" cy="6" r="1.3" fill="#6fc2ff"/></svg><span class="gp">PRO</span></span></span><span class="ytag">TV • Películas • Series • Música<br>Radio Cristiana</span><span class="sp"></span><button class="ib" id="hBell" title="Notificaciones" aria-label="Notificaciones"></button><span class="ydiv"></span><span class="cl"></span><button class="ib w" id="hRep"></button><button class="ib" id="hRef" title="Actualizar"></button><button class="ib" id="hSet" title="Configuración"></button></div>
+<div class="hd"><button class="ib" id="hOut" title="Perfiles"></button><span class="logo" role="img" aria-label="GLYSTV-PRO"></span><span id="gname" role="img" aria-label="GLYSTV-PRO"><svg class="gplay" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gpb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5bc0ff"/><stop offset=".55" stop-color="#1e6bff"/><stop offset="1" stop-color="#0a2fb8"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="10" fill="url(#gpb)" stroke="#bfe0ff" stroke-width="1.4"/><path d="M5 8c4-4 22-5 30-1v9C25 11 12 11 5 17z" fill="#fff" opacity=".22"/><path d="M15 11.5v17l14-8.5z" fill="#fff"/></svg><span class="gl">GLYSTV</span><span class="gpw"><svg class="gcrown" viewBox="0 0 32 22" aria-hidden="true"><defs><linearGradient id="gcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".45" stop-color="#ffc928"/><stop offset="1" stop-color="#b97a06"/></linearGradient></defs><path d="M3 19 1.5 6.5l7 5.5L16 2l7.5 10 7-5.5L29 19z" fill="url(#gcg)" stroke="#7a4a00" stroke-width=".8" stroke-linejoin="round"/><rect x="3" y="19" width="26" height="2.4" rx="1" fill="#e0a010" stroke="#7a4a00" stroke-width=".6"/><circle cx="16" cy="2.6" r="1.7" fill="#6fc2ff"/><circle cx="1.5" cy="6" r="1.3" fill="#6fc2ff"/><circle cx="30.5" cy="6" r="1.3" fill="#6fc2ff"/></svg><span class="gp">PRO</span></span></span><span class="ytag">TV • Películas • Series • Música<br>Radio Cristiana</span><span class="sp"></span><button class="ib" id="hBell" title="Notificaciones" aria-label="Notificaciones"></button><span class="ydiv"></span><span class="cl"></span><button class="ib w" id="hRep"></button><button class="ib" id="hLists" title="Mis listas" aria-label="Mis listas"></button><button class="ib" id="hRef" title="Actualizar"></button><button class="ib" id="hSet" title="Configuración"></button></div>
 <div id="tiles"></div>
 <div id="hch"></div>
 <div id="ybar"><button type="button" data-yb="q"><i class="yq">4K</i>Ultra HD / 4K</button><button type="button" data-yb="radio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio Cristiana</button><button type="button" data-yb="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z"/></svg>Mi Lista</button><button type="button" data-yb="share"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg>Comparte la Fe</button></div>
@@ -970,7 +971,7 @@ html body #home #hch .home-card-name{display:-webkit-box!important;-webkit-box-o
 <div id="br" class="hide">
 <div class="brtop"><button class="ib" id="bBack"></button><button class="ib" id="bFav"></button><button class="ib" id="bSea"></button><button class="ib" id="bRel" title="Actualizar contenido" aria-label="Actualizar contenido"></button><button class="ib" id="bEdit"></button><button class="ib" id="bSet" title="Configuración"></button><span class="t" id="brt"></span><span class="sp"></span><span class="cl"></span></div>
 <div class="brb"><div id="cc" tabindex="-1"></div><div id="mid"><input id="se" placeholder="Buscar películas y series…" autocomplete="off"><div id="fastFilters"><select id="ffGenre"><option value="">Todos los géneros</option></select><select id="ffYear"><option value="">Todos los años</option></select><select id="ffLang"><option value="">Todos los idiomas</option></select><select id="ffCat"><option value="">Todas las categorías</option></select></div><div id="fastMeta" aria-live="polite"></div><div id="ls" tabindex="-1"></div></div>
-<div id="rt"><div id="pv"><span id="pvh">Elige un contenido para empezar</span><video id="vid" playsinline poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
+<div id="rt"><div id="pv"><span id="pvh">Elige un contenido para empezar</span><video id="vid" playsinline preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
 <div id="pvc"><span id="pvSp"></span><div class="ptop"><button id="pvBk" title="Volver" aria-label="Volver"></button><span id="pvT"></span></div>
 <div class="pbot"><input type="range" id="pvB" min="0" max="1000" value="0" aria-label="Posición del video"><div class="pt"><span id="pt1">00:00</span><span id="pt2"></span></div><div class="psr"><button type="button" id="srAsp" aria-label="Relación de aspecto">▣ <span id="srAspL">Normal</span></button><button type="button" id="srMore" aria-label="Más controles">Más</button><button type="button" id="srCfg" aria-label="Configuración del reproductor">⚙</button></div>
 <div class="pm"><button id="pvLc" title="Último canal" aria-label="Volver al último canal"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button><button id="pvPr" title="Canal anterior" aria-label="Canal anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg></button><button id="pvRw" title="Retroceder" aria-label="Retroceder"></button><button id="pvPp" class="big" title="Reproducir o pausar" aria-label="Reproducir o pausar">❚❚</button><button id="pvFw" title="Avanzar" aria-label="Avanzar"></button><button id="pvNx" title="Canal siguiente" aria-label="Canal siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button></div>
@@ -1065,7 +1066,8 @@ var ls=await fetchJsonTimeout(ss.s+'/player_api.php'+q+'&action=get_live_streams
 if(!Array.isArray(ls))throw new Error('El servidor no devolvió una lista válida de canales.');
 var rawAllowed=d.user_info.allowed_output_formats;
 var allowed=(Array.isArray(rawAllowed)?rawAllowed:[]).map(function(x){return String(x).toLowerCase().replace(/^\./,'')});
-return ls.map(function(c){
+var __rows=[],__groups=[],__gi={};
+var __out=ls.map(function(c){
 var b=ss.s+'/live/'+encodeURIComponent(ss.u)+'/'+encodeURIComponent(ss.p)+'/'+c.stream_id;
 var direct=String(c.direct_source||'').trim();
 var fmts=allowed.length?allowed.filter(function(x){return x==='m3u8'||x==='ts'}):['m3u8','ts'];
@@ -1073,8 +1075,12 @@ if(!fmts.length)fmts=['m3u8','ts'];
 var urls=[];
 if(direct&&/^https?:\/\//i.test(direct))urls.push(direct);
 fmts.forEach(function(ext){var u=b+'.'+ext;if(urls.indexOf(u)<0)urls.push(u)});
-return{name:c.name,group:cats[c.category_id]||'Sin categoría',logo:c.stream_icon||'',url:urls[0],urls:urls,sid:c.stream_id}
+var __g=cats[c.category_id]||'Sin categoría';if(__gi[__g]===undefined){__gi[__g]=__groups.length;__groups.push(__g)}
+__rows.push([c.name,__gi[__g],c.stream_icon||'',c.stream_id,(direct&&urls[0]===direct)?direct:'']);
+return{name:c.name,group:__g,logo:c.stream_icon||'',url:urls[0],urls:urls,sid:c.stream_id}
 })
+try{liveCacheSave(ss.s,ss.u,ss.p,fmts,__groups,__rows)}catch(e){}
+return __out
 }
 function parseM3U(t){
 // Analizador por líneas: evita crear un segundo array enorme con listas de decenas de miles de entradas.
@@ -1115,28 +1121,74 @@ var GLYSTV_SERVERS=[
 'http://superflash.ovh:80',
 'http://deluxe-tv.online:80'
 ];
-async function enter(ss){
+/* ===== v27: carrera de servidores + caché de canales (entrada instantánea) ===== */
+function lcHash(u,p){var h=5381,t=u+'|'+p;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
+function liveCacheSave(sv_,u,p,fmts,groups,rows){
+try{localStorage.setItem('pro_lc',JSON.stringify({k:lcHash(u,p),s:sv_,t:Date.now(),f:fmts,g:groups,c:rows}))}
+catch(e){try{localStorage.removeItem('pro_lc')}catch(e2){}}
+}
+function liveCacheRead(u,p){
+try{var c=JSON.parse(localStorage.getItem('pro_lc')||'null');
+if(c&&c.k===lcHash(u,p)&&Array.isArray(c.c)&&c.c.length&&Array.isArray(c.g)&&Array.isArray(c.f))return c}catch(e){}
+return null}
+function liveCacheBuild(c,u,p){
+return c.c.map(function(r){
+var b=c.s+'/live/'+encodeURIComponent(u)+'/'+encodeURIComponent(p)+'/'+r[3],urls=[];
+if(r[4])urls.push(r[4]);
+c.f.forEach(function(e){var x=b+'.'+e;if(urls.indexOf(x)<0)urls.push(x)});
+return{name:r[0],group:c.g[r[1]]||'Sin categoría',logo:r[2],url:urls[0],urls:urls,sid:r[3]}})
+}
+/* Sondea todos los servidores casi a la vez (escalonados) y devuelve el que autentica primero */
+function raceProbe(cands,u,p){
+return new Promise(function(resolve){
+var q='?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p),pending=cands.length,authBad=false,done=false,timers=[];
+function fin(r){if(done)return;done=true;timers.forEach(clearTimeout);resolve(r)}
+cands.forEach(function(h,i){
+timers.push(setTimeout(function(){
+if(done)return;
+fetchJsonTimeout(h+'/player_api.php'+q,8000).then(function(d){
+if(!d||!d.user_info)throw 0;
+if(d.user_info.auth==0){authBad=true;throw 0}
+fin({host:h,authBad:false})
+}).catch(function(){if(--pending===0)fin({host:null,authBad:authBad})})
+},i===0?0:300+(i-1)*200))})
+})}
+async function connectBest(ss,candidates){
+var pr=await raceProbe(candidates,ss.u,ss.p);
+if(!pr.host&&pr.authBad)throw new Error('Usuario o contraseña incorrectos.');
+var order=pr.host?[pr.host].concat(candidates.filter(function(x){return x!==pr.host})):candidates;
+var lastErr=null;
+for(var si=0;si<order.length;si++){
+var host=order[si];
+try{var l=await loadXtream({s:host,u:ss.u,p:ss.p});return{l:l,active:Object.assign({},ss,{s:host})}}
+catch(ex){lastErr=ex}
+}
+throw lastErr||new Error('No fue posible conectar con los servidores.')
+}
+async function liveRefresh(ss,candidates){
+try{
+var r=await connectBest(ss,candidates);
+if(!r.l||!r.l.length)return;
+/* solo se reemplaza la lista si el usuario aún no entró a la app; si ya está dentro, queda guardada para la próxima vez */
+if($('app').style.display!=='flex'&&S.sess&&S.sess.u===ss.u){S.chs=prep(r.l);S.sess=r.active;sv('pro_sess',r.active)}
+}catch(e){
+if(e&&e.message==='Usuario o contraseña incorrectos.'){try{localStorage.removeItem('pro_lc');sv('pro_sess',null)}catch(x){}location.reload()}
+}}
+async function enter(ss,auto){
 msg(ss.m3u?'Conectando con la lista…':'Conectando automáticamente…');
 try{
-var l,active=ss;
+var l,active=ss,fromCache=false,candidates=null;
 if(ss.m3u){l=parseM3U(await fetchTextTimeout(ss.m3u));}
 else{
-var candidates=GLYSTV_SERVERS.slice();
+candidates=GLYSTV_SERVERS.slice();
 if(ss.s){var preferred=norm(ss.s);candidates=[preferred].concat(candidates.filter(function(x){return x!==preferred}))}
-var lastErr=null,connected=false;
-for(var si=0;si<candidates.length;si++){
-  var host=candidates[si];
-  msg('Probando conexión '+(si+1)+' de '+candidates.length+'…');
-  try{
-    l=await loadXtream({s:host,u:ss.u,p:ss.p});
-    active=Object.assign({},ss,{s:host});connected=true;
-    msg('Conexión establecida. Cargando contenido…');break;
-  }catch(ex){lastErr=ex;}
-}
-if(!connected)throw lastErr||new Error('No fue posible conectar con los servidores.');
+var cc=auto?liveCacheRead(ss.u,ss.p):null;
+if(cc){l=liveCacheBuild(cc,ss.u,ss.p);active=Object.assign({},ss,{s:cc.s});fromCache=true}
+else{msg('Conectando con el mejor servidor…');var r0=await connectBest(ss,candidates);l=r0.l;active=r0.active;msg('Conexión establecida. Cargando contenido…')}
 }
 if(!l||!l.length)throw new Error('La cuenta no tiene canales disponibles.');
-S.chs=prep(l);if(!ld(featuredKey(),null))HCH=getFeatured();S.sess=active;CC={};SC={};CN={};HOME_BG.token++;HOME_BG.running=false;HOME_BG.done=false;sv('pro_sess',active);try{rememberList(active)}catch(e){}msg('');show('login',0);pickProfile(0)
+S.chs=prep(l);if(!ld(featuredKey(),null))HCH=getFeatured();S.sess=active;CC={};SC={};CN={};HOME_BG.token++;HOME_BG.running=false;HOME_BG.done=false;sv('pro_sess',active);try{rememberList(active)}catch(e){}msg('');show('login',0);pickProfile(0);
+if(fromCache)liveRefresh(ss,candidates)
 }catch(e){msg(e.message&&e.message.length<110?e.message:'No se pudo conectar. Verifica usuario, contraseña e internet.',1)}
 }
 
@@ -1488,7 +1540,7 @@ clearTimeout(startSrc.t);
 c._src=u;
 var isHls=/\.m3u8(\?|$)/i.test(u),useHls=isHls&&window.Hls&&Hls.isSupported();
 if(useHls){
-var instance=new Hls({lowLatencyMode:false,startFragPrefetch:true,maxBufferLength:15,maxMaxBufferLength:30,backBufferLength:10,maxBufferHole:0.5,nudgeOffset:0.1,nudgeMaxRetry:4,liveSyncDurationCount:3,liveMaxLatencyDurationCount:8,abrEwmaDefaultEstimate:4000000,abrBandWidthFactor:0.8,abrBandWidthUpFactor:0.6,manifestLoadingTimeOut:10000,manifestLoadingMaxRetry:2,fragLoadingTimeOut:12000,fragLoadingMaxRetry:2,levelLoadingTimeOut:10000,levelLoadingMaxRetry:2,enableWorker:true,capLevelToPlayerSize:true});
+var instance=new Hls({lowLatencyMode:false,startFragPrefetch:true,maxBufferLength:20,maxMaxBufferLength:40,maxBufferSize:60*1000*1000,backBufferLength:10,maxBufferHole:0.5,nudgeOffset:0.1,nudgeMaxRetry:6,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,abrEwmaDefaultEstimate:6000000,abrBandWidthFactor:0.9,abrBandWidthUpFactor:0.75,manifestLoadingTimeOut:8000,manifestLoadingMaxRetry:2,fragLoadingTimeOut:12000,fragLoadingMaxRetry:3,fragLoadingRetryDelay:400,levelLoadingTimeOut:8000,levelLoadingMaxRetry:2,enableWorker:true,capLevelToPlayerSize:true});
 hls=instance;
 instance.on(Hls.Events.MANIFEST_PARSED,function(){if(S.cur!==c||seq!==playSeq||hls!==instance)return;fillQuality(instance);vid.play().catch(function(e){playErr(e,c)})});
 instance.on(Hls.Events.LEVEL_SWITCHED,function(){if(hls===instance&&S.cur===c)qualityInfo(instance)});
@@ -1500,7 +1552,7 @@ vid.preload='auto';vid.src=u;try{vid.load()}catch(e){}
 var pr=vid.play();if(pr&&pr.catch)pr.catch(function(e){playErr(e,c)});
 }
 /* Si en 12 s no llegó ni un dato del video, pasa al siguiente formato. */
-startSrc.t=setTimeout(function(){if(S.cur===c&&seq===playSeq&&vid.readyState<1&&!vid.error&&c._alts&&c._alts.length)nextAlt(c,seq,'sin datos')},12000);
+startSrc.t=setTimeout(function(){if(S.cur===c&&seq===playSeq&&vid.readyState<1&&!vid.error&&c._alts&&c._alts.length)nextAlt(c,seq,'sin datos')},10000);
 }
 function play(c){
 pv.classList.toggle('srs',!!(c&&c.sr));pv.classList.remove('more');var sm=$('srMore');if(sm)sm.textContent='Más';
@@ -1687,6 +1739,7 @@ if(k=='music'||k=='radio'){yGS(k);return}
 if(k=='resume'){var rb=$('hRep');if(rb)rb.click();return}
 if(k=='live'||k=='vod'||k=='series')openBr(k);
 else if(k=='fav')openBr('live','__fav');
+else if(k=='pl'&&window.openLists){window.openLists()}
 else if(k=='pl'){var u=prompt('Pega la URL de tu lista M3U');if(u&&/^https?:\/\//i.test(u.trim()))loadM3(u.trim())}
 return}
 var p=e.target.closest('[data-p]');if(p){pickProfile(p.dataset.p)}
@@ -1702,7 +1755,7 @@ eye.onclick=function(){var s=$('pwd').type=='password';$('pwd').type=s?'text':'p
 /* ---------- Listas guardadas y diálogo «Añadir lista» ---------- */
 var curTab='x';
 function lists(){var a=ld('pro_lists',[]);return Array.isArray(a)?a:[]}
-function listKey(x){return x.m3u?'m:'+x.m3u:'x:'+(x.s||'')+'|'+(x.u||'')}
+function listKey(x){return x.m3u?'m:'+x.m3u:'x:'+(x.u||'')}
 function defName(x){if(x.name)return x.name;try{return x.m3u?'M3U '+new URL(x.m3u).hostname:new URL(x.s).hostname}catch(e){return x.m3u?'Lista M3U':'Xtream'}}
 function rememberList(ss){var a=lists(),k=listKey(ss),f=null;a.forEach(function(x){if(listKey(x)==k)f=x});if(!f){f={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)};a.push(f)}var old=f.name;Object.assign(f,ss);f.name=ss.name||old||defName(ss);ss.name=f.name;ss.id=f.id;sv('pro_lists',a);sv('pro_active',f.id);closeDlg();renderLists()}
 function renderLists(){var a=lists(),act=ld('pro_active',''),h=a.map(function(x){return '<div class="pl-tile" role="button" tabindex="0" data-id="'+esc(x.id)+'"><span class="pl-circ">'+(x.m3u?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>':ic('globe'))+'</span>'+(x.id==act?'<span class="pl-ok">✓</span>':'')+'<span class="pl-x" role="button" tabindex="0" data-del="'+esc(x.id)+'" aria-label="Eliminar lista">✕</span><div class="pl-n">'+esc(x.name||defName(x))+'</div><div class="pl-t">'+(x.m3u?'M3U':'Xtream')+'</div></div>'}).join('');
@@ -1756,7 +1809,7 @@ peer.on('error',function(){txt('Sin conexión con el servicio del QR.')})
 })})
 })();
 /* ---------- Inicio ---------- */
-(function(){if(new URLSearchParams(location.search).get('pair'))return;var s=S.sess;if(s){$('srv').value=s.s||'';$('usr').value=s.u||'';if(s.m3u||s.s)enter(s)}})();
+(function(){if(new URLSearchParams(location.search).get('pair'))return;var s=S.sess;if(s){$('srv').value=s.s||'';$('usr').value=s.u||'';if(s.m3u||s.s)enter(s,true)}})();
 
 (function(){function d(){var t=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});[].forEach.call(document.querySelectorAll('.cl'),function(e){e.setAttribute('data-d',t)})}d();setInterval(d,60000)})();
 
@@ -3370,5 +3423,110 @@ html body #home #tiles .tile[data-h][data-h]:focus,html body #home #tiles .tile[
 })();
 </script>
 
+<style id="glystv-lists-v27">
+#hLst{display:none!important}
+html body #home .hd #hLists{order:4!important;display:inline-flex!important}
+.tvLinks{display:flex;flex-direction:column;align-items:center;gap:12px;margin:22px 0 6px}
+.tvLink{padding:11px 20px;border-radius:999px;border:1px solid #287bdc;background:#0a2347;color:#e9f4ff;font-weight:700;font-size:16px}
+.tvLink:focus,.tvLink:hover{background:linear-gradient(135deg,var(--b),var(--b2));color:#00122b;outline:3px solid #fff;outline-offset:2px}
+.lsbox{width:min(560px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box;padding:22px;border-radius:22px;border:1px solid #287bdc;background:linear-gradient(145deg,#071a37f2,#030d20f5);box-shadow:0 0 40px #0a4a9a55}
+.lsbox h3{margin:0 0 6px;font-size:24px;font-weight:850}
+.lsbox p{margin:0 0 14px;color:var(--m);font-size:15px}
+.ls-item{display:flex;gap:10px;align-items:stretch;margin:0 0 10px}
+.ls-main{flex:1;min-width:0;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--s4);background:var(--s3);color:var(--t)}
+.ls-main b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-main small{display:block;margin-top:3px;color:var(--m);font-size:14px}
+.ls-item.on .ls-main{border-color:var(--b);box-shadow:0 0 0 1px var(--b) inset}
+.ls-del{width:54px;border-radius:14px;border:1px solid var(--s4);background:var(--s3);color:var(--t);display:flex;align-items:center;justify-content:center}
+.ls-del svg{width:22px;height:22px}
+.ls-main:focus,.ls-del:focus,.lsbox .btn:focus,.lsbox input:focus{outline:3px solid #fff;outline-offset:2px}
+.ls-main:focus{background:linear-gradient(135deg,var(--b),var(--b2));color:#00122b}.ls-main:focus small{color:#00122b}
+.ls-empty{padding:14px;color:var(--m)}
+.lsrow{display:flex;gap:10px;margin-top:14px}.lsrow .btn{flex:1;border:0}
+.lsbox input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:14px;border-radius:12px;border:1px solid var(--s4);background:var(--s2);color:var(--t);font-size:17px}
+#m3uErr{min-height:20px;color:#ff8a8a;font-size:14px}
+</style>
+<div id="lsModal" class="mod hide" role="dialog" aria-modal="true" aria-label="Mis listas" style="z-index:100000"><div class="lsbox"><h3>☰ Mis listas</h3><p>Guarda varias cuentas y cambia entre ellas sin borrar ninguna.</p><div id="lsList"></div><div class="lsrow"><button type="button" class="btn" id="lsAdd">＋ Agregar otra cuenta</button><button type="button" class="btn g" id="lsClose">Cerrar</button></div></div></div>
+<div id="m3uModal" class="mod hide" role="dialog" aria-modal="true" aria-label="Cargar lista M3U" style="z-index:100000"><div class="lsbox"><h3>Cargar lista M3U</h3><p>Pega la dirección de tu lista (.m3u).</p><input id="m3uName" placeholder="Nombre (opcional)" autocomplete="off" autocapitalize="off"><input id="m3uUrl" placeholder="http://servidor/lista.m3u" inputmode="url" autocomplete="off" autocapitalize="off"><div id="m3uErr"></div><div class="lsrow"><button type="button" class="btn" id="m3uGo">Cargar lista</button><button type="button" class="btn g" id="m3uCancel">Cancelar</button></div></div></div>
+<script id="glystv-lists-v27-js">
+(function(){
+  var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+  try{I.list='<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>';$('hLists').innerHTML=ic('list')}catch(e){}
+  /* limpia duplicados guardados antes (misma cuenta con distinto servidor) */
+  try{var seen={},u=[];lists().slice().reverse().forEach(function(x){var k=listKey(x);if(!seen[k]){seen[k]=1;u.unshift(x)}});if(u.length!==lists().length)sv('pro_lists',u)}catch(e){}
+  function host(x){try{return x.m3u?'Lista M3U':new URL(norm(x.s)).host}catch(e){return x.m3u?'Lista M3U':'Xtream'}}
+  function title(x){return x.m3u?(x.name&&x.name!=='GLYSTV-PRO'?x.name:defName(x)):(x.u||x.name||'Lista')}
+  function isOn(x){return !!S.sess&&listKey(S.sess)===listKey(x)}
+  function syncLinks(){
+    try{$('lkLists').classList.toggle('hide',!lists().length);$('lkBack').classList.toggle('hide',!S.sess)}catch(e){}
+  }
+  function render(){
+    var a=lists(),h='';
+    a.forEach(function(x){var on=isOn(x);
+      h+='<div class="ls-item'+(on?' on':'')+'"><button type="button" class="ls-main" data-use="'+esc(x.id)+'"><b>'+esc(title(x))+'</b><small>'+esc(host(x))+(on?' · ● Activa':'')+'</small></button><button type="button" class="ls-del" data-del="'+esc(x.id)+'" aria-label="Eliminar lista" title="Eliminar">'+TRASH+'</button></div>'});
+    $('lsList').innerHTML=h||'<div class="ls-empty">Aún no hay listas guardadas.</div>';
+  }
+  function openLists(){render();$('lsModal').classList.remove('hide');setTimeout(function(){try{($('lsList').querySelector('.ls-main')||$('lsAdd')).focus()}catch(e){}},60)}
+  function closeLists(){$('lsModal').classList.add('hide')}
+  window.openLists=openLists;
+  $('hLists').onclick=openLists;
+  $('lkLists').onclick=openLists;
+  $('lsClose').onclick=closeLists;
+  $('lkBack').onclick=function(){show('login',0);show('app',1)};
+  $('lsAdd').onclick=function(){
+    closeLists();stopPv();
+    try{$('usr').value='';$('pwd').value='';msg('')}catch(e){}
+    show('app',0);show('pick',0);show('login',1);syncLinks();
+    setTimeout(function(){try{$('usr').focus()}catch(e){}},120);
+  };
+  $('lsList').onclick=function(e){
+    var d=e.target.closest('[data-del]'),u=e.target.closest('[data-use]');
+    if(d){
+      var id=d.getAttribute('data-del'),x=lists().filter(function(y){return y.id==id})[0];if(!x)return;
+      if(!confirm('¿Eliminar la lista "'+title(x)+'" de este dispositivo?'))return;
+      var wasOn=isOn(x);
+      sv('pro_lists',lists().filter(function(y){return y.id!=id}));
+      try{if(ld('pro_active','')==id)localStorage.removeItem('pro_active');if(wasOn){localStorage.removeItem('pro_sess');localStorage.removeItem('pro_lc')}}catch(err){}
+      try{renderLists()}catch(err){}
+      render();syncLinks();
+      var f=$('lsList').querySelector('.ls-main')||$('lsAdd');try{f.focus()}catch(err){}
+      return;
+    }
+    if(u){
+      var id2=u.getAttribute('data-use'),x2=lists().filter(function(y){return y.id==id2})[0];if(!x2)return;
+      closeLists();
+      var pi=S.pi||0,before=S.sess;
+      stopPv();toast('Conectando…');
+      Promise.resolve(enter(x2)).then(function(){
+        if(S.sess&&isOn(x2)){
+          if(pi>0&&S.pf[pi])try{pickProfile(pi)}catch(er){}
+          toast('Lista activa: '+title(x2));
+        }else toast('No se pudo conectar con esa lista');
+        syncLinks();
+      });
+    }
+  };
+  /* M3U manual */
+  function m3uOpen(){$('m3uErr').textContent='';$('m3uName').value='';$('m3uUrl').value='';$('m3uModal').classList.remove('hide');setTimeout(function(){try{$('m3uUrl').focus()}catch(e){}},60)}
+  function m3uClose(){$('m3uModal').classList.add('hide')}
+  $('lkM3u').onclick=m3uOpen;
+  $('m3uCancel').onclick=m3uClose;
+  $('m3uGo').onclick=function(){
+    var u=norm($('m3uUrl').value.trim());
+    if(!u||!/^https?:\/\//i.test(u)){$('m3uErr').textContent='Escribe una dirección válida (http o https).';return}
+    var n=$('m3uName').value.trim();
+    m3uClose();toast('Cargando lista…');
+    Promise.resolve(enter({m3u:u,name:n})).then(function(){if(S.sess&&S.sess.m3u===u){toast('Lista cargada');syncLinks()}else toast('No se pudo cargar la lista')});
+  };
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    if(!$('m3uModal').classList.contains('hide')){e.preventDefault();m3uClose()}
+    else if(!$('lsModal').classList.contains('hide')){e.preventDefault();closeLists()}
+  });
+  var oShow=window.show;
+  window.show=function(){var r=oShow.apply(this,arguments);syncLinks();return r};
+  syncLinks();
+})();
+</script>
 </body>
 </html>
