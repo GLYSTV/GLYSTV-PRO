@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Revisar sintaxis de index.html
+        run: node tools/check-ui.mjs index.html
+
       - name: Instalar Java
         uses: actions/setup-java@v4
         with:

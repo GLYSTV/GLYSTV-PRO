@@ -20,6 +20,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Revisar sintaxis de index.html (no publica una interfaz rota)
+        run: node tools/check-ui.mjs index.html
+
       - name: Estampar y proteger la interfaz
         run: |
           UIV=$(date -u +%Y%m%d%H%M)
