@@ -1,0 +1,40 @@
+name: Publicar interfaz (sin compilar APK)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [index.html]
+
+permissions:
+  contents: write
+
+jobs:
+  ui:
+    name: Publicar interfaz GLYSTV-PRO 
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Estampar y proteger la interfaz
+        run: |
+          UIV=$(date -u +%Y%m%d%H%M)
+          mkdir -p www dist
+          cp index.html www/index.html
+          sed -i "s/__BUILD__/0/; s/__UIV__/${UIV}/" www/index.html
+          UIV=$UIV node tools/protect.mjs www/index.html
+          cp www/index.html "dist/ui-${UIV}.html"
+          echo "UIV=$UIV" >> "$GITHUB_ENV"
+
+      # Release aparte (prerelease): no toca "latest", que usa el actualizador de APK
+      - name: Publicar release ui-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ui-latest --cleanup-tag --yes || true
+          gh release create ui-latest "dist/ui-${UIV}.html" --prerelease --latest=false \
+            --title "Interfaz ${UIV}" --notes "Actualización de interfaz (sin APK)"
