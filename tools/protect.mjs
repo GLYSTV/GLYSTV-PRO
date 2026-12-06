@@ -35,11 +35,14 @@ function r(k){try{ls.removeItem(k)}catch(e){}}
 if(BN&&!window.__GLYSTV_BUILD)window.__GLYSTV_BUILD=BN;
 var h=null;
 try{
-  if(g("g_try")==="1"){r("g_ui");r("g_try")}
-  var c=JSON.parse(g("g_ui")||"null");
-  if(c&&c.v>UV&&typeof c.html==="string"&&c.html.indexOf("data-glystv-protected")>0){s("g_try","1");h=c.html}
+  // Solo el cargador del APK decide si usa una interfaz descargada; el de la interfaz descargada (ya en uso) no repite esa lógica.
+  if(!window.__GLYSTV_OTA){
+    // g_try sigue en 1 solo si la interfaz descargada NO terminó de arrancar (la app lo borra al arrancar bien): se descarta y se marca como mala.
+    if(g("g_try")==="1"){try{var bd=JSON.parse(g("g_ui")||"null");if(bd&&bd.v)s("g_bad",String(bd.v))}catch(e){}r("g_ui");r("g_try")}
+    var c=JSON.parse(g("g_ui")||"null");
+    if(c&&c.v>UV&&typeof c.html==="string"&&c.html.indexOf("data-glystv-protected")>0){s("g_try","1");window.__GLYSTV_OTA=1;h=c.html}
+  }
 }catch(e){}
-setTimeout(function(){r("g_try")},10000);
 if(h===null){
 var x=b(D),y=b(K);for(var i=0;i<x.length;i++)x[i]^=y[i%y.length];
 h=new TextDecoder("utf-8").decode(x);x=y=D=K=null;
