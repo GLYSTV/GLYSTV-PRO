@@ -9,6 +9,8 @@ const file = process.argv[2];
 if (!file || !fs.existsSync(file)) { console.error('Uso: node tools/protect.mjs <index.html>'); process.exit(1); }
 
 const html = fs.readFileSync(file);
+const UIV = /^\d+$/.test(process.env.UIV || '') ? process.env.UIV : '0';
+const BUILD = /^\d+$/.test(process.env.BUILD_NUMBER || '') ? process.env.BUILD_NUMBER : '0';
 if (html.includes('data-glystv-protected')) { console.log('Ya estaba protegido.'); process.exit(0); }
 
 const key = crypto.randomBytes(48);
@@ -25,8 +27,23 @@ const loader = `<!doctype html>
 (function(){
 var D=[${chunks}].join(""),K=${JSON.stringify(key.toString('base64'))};
 function b(s){var r=atob(s),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
+var UV=${UIV},BN=${BUILD},ls=null;
+try{ls=window.localStorage}catch(e){}
+function g(k){try{return ls.getItem(k)}catch(e){return null}}
+function s(k,v){try{ls.setItem(k,v)}catch(e){}}
+function r(k){try{ls.removeItem(k)}catch(e){}}
+if(BN&&!window.__GLYSTV_BUILD)window.__GLYSTV_BUILD=BN;
+var h=null;
+try{
+  if(g("g_try")==="1"){r("g_ui");r("g_try")}
+  var c=JSON.parse(g("g_ui")||"null");
+  if(c&&c.v>UV&&typeof c.html==="string"&&c.html.indexOf("data-glystv-protected")>0){s("g_try","1");h=c.html}
+}catch(e){}
+setTimeout(function(){r("g_try")},10000);
+if(h===null){
 var x=b(D),y=b(K);for(var i=0;i<x.length;i++)x[i]^=y[i%y.length];
-var h=new TextDecoder("utf-8").decode(x);x=y=D=K=null;
+h=new TextDecoder("utf-8").decode(x);x=y=D=K=null;
+}
 document.open();document.write(h);document.close();
 })();
 </script></body></html>
