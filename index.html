@@ -2461,6 +2461,7 @@ body{background:radial-gradient(1100px 520px at 85% -12%,rgba(47,140,255,.22),tr
   // Mantener estos valores sincronizados con la versión/build reales que se publican.
   var GLYSTV_CURRENT_VERSION=143;
   var GLYSTV_VERSION_LABEL='v1.43 · build 143';
+  if(window.__GLYSTV_BUILD){GLYSTV_CURRENT_VERSION=window.__GLYSTV_BUILD;GLYSTV_VERSION_LABEL='v2.0 · build '+window.__GLYSTV_BUILD}
   var GLYSTV_RELEASE_API='https://api.github.com/repos/GLYSTV/GLYSTV-PRO/releases/latest';
   var glystvUpdateShown=false;
   function status(message){var el=document.getElementById('yuCheckStatus');if(el)el.textContent=message}
@@ -3233,7 +3234,43 @@ html body #home #hch .home-hero.yhero .yh-btn{animation:yhBtn 2.6s ease-in-out i
     try{var t=$$('pvT'),t2=$$('pvT2');if(t)t.textContent=c.name;if(t2)t2.textContent=c.name}catch(e){}
     try{$$('ls').querySelectorAll('.ch.on').forEach(function(x){x.classList.remove('on')});var el=$$('ls').querySelector('[data-i="'+S.items.indexOf(c)+'"]');if(el)el.classList.add('on')}catch(e){}
     hint('');show(c)}
-  function goFull(){var c=ST.cur;if(!c)return;ST.full=true;
+  /* ===== Barra de TV en vivo en pantalla completa (programa Ahora/Siguiente + lista + cambio de canal) ===== */
+  var lv={t:0,L:[]};
+  function lfmt(t){return new Date(t*1000).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
+  function lpush(a,b,c,d,p){try{var q=NP.epg({now:a,nowT:b,next:c,nextT:d,pct:p});if(q&&q.catch)q.catch(function(){})}catch(e){}}
+  function lpaint(){
+    var t=Date.now()/1000,L=lv.L,n=null,x=null,i;
+    for(i=0;i<L.length;i++){if(L[i].a<=t&&t<L[i].z){n=L[i];x=L[i+1]||null;break}}
+    if(!n){for(i=0;i<L.length;i++)if(L[i].a>t){x=L[i];break}}
+    var sx=x?'Siguiente: '+x.t:'',tx=x?lfmt(x.a)+' - '+lfmt(x.z):'';
+    if(!n){lpush('Ahora: Sin información de programación','',sx,tx,0);return}
+    lpush('Ahora: '+n.t,lfmt(n.a)+' - '+lfmt(n.z),sx,tx,Math.max(0,Math.min(100,Math.round((t-n.a)/(n.z-n.a)*100))));
+  }
+  function llist(c){
+    try{var l=S.items||[],i=l.indexOf(c);if(i<0)return;
+      var o=Math.max(0,i-150),e=Math.min(l.length,i+151),nm=[];
+      for(var k=o;k<e;k++)nm.push(l[k].name||'');
+      var q=NP.channels({names:nm,off:o,cur:i});if(q&&q.catch)q.catch(function(){})}catch(e){}
+  }
+  function lload(c){
+    lv.L=[];lpush('Ahora: Cargando…','','Siguiente: Cargando…','',0);llist(c);
+    if(!c||c.type!=='live'||!c.sid||(S.sess&&S.sess.m3u)){lpaint();return}
+    api('get_short_epg','&stream_id='+c.sid+'&limit=4').then(function(r){
+      if(ST.cur!==c)return;
+      lv.L=((r&&r.epg_listings)||[]).map(function(l){return{t:b64(l.title),a:+l.start_timestamp,z:+l.stop_timestamp}}).filter(function(x){return x.a&&x.z}).sort(function(x,y){return x.a-y.a});
+      lpaint()}).catch(function(){if(ST.cur===c)lpaint()});
+  }
+  function lenter(c){clearInterval(lv.t);lload(c);lv.t=setInterval(function(){if(!ST.full){clearInterval(lv.t);return}lpaint()},15000)}
+  try{NP.addListener('zap',function(e){
+    if(!ST.full||!ST.cur)return;
+    var l=S.items||[],i=l.indexOf(ST.cur);
+    if(i<0&&!(e&&e.idx!=null))return;
+    var n=(e&&e.idx!=null)?+e.idx:i+(+((e&&e.dir)||0)),c=l[n];
+    if(!c||c===ST.cur||c.type!=='live')return;
+    S.fi=n;startPreview(c);ST.full=true;lenter(c);
+    try{NP.setFav({on:S.fav.some(function(f){return key(f)==key(c)})})}catch(x){}
+  })}catch(e){}
+  function goFull(){var c=ST.cur;if(!c)return;ST.full=true;try{lenter(c)}catch(e){}
     var fav=false;try{fav=S.fav.some(function(f){return key(f)==key(c)})}catch(e){}
     try{NP.fullscreen({on:true,title:c.name,fav:fav})}catch(e){ST.full=false}}
   /* captura el toque/OK sobre un canal en vivo antes del manejador original */
@@ -3250,7 +3287,7 @@ html body #home #hch .home-hero.yhero .yh-btn{animation:yhBtn 2.6s ease-in-out i
     startPreview(c)},true);
   /* tocar dos veces rápido el propio cuadro también amplía */
   try{NP.addListener('tap',function(){if(!ST.on||ST.full)return;var n=Date.now();if(n-ST.boxTap<=500){ST.boxTap=0;goFull()}else ST.boxTap=n})}catch(e){}
-  try{NP.addListener('fullscreen',function(o){if(o&&o.on===false){ST.full=false;setTimeout(function(){try{refocus()}catch(e){}},120)}})}catch(e){}
+  try{NP.addListener('fullscreen',function(o){if(o&&o.on===false){ST.full=false;clearInterval(lv.t);setTimeout(function(){try{refocus()}catch(e){}},120)}})}catch(e){}
   try{NP.addListener('error',function(o){if(ST.on&&ST.cur&&!ST.full)failed(ST.cur,o&&o.message)})}catch(e){}
   try{NP.addListener('fav',function(){var c=ST.cur;if(!c)return;try{togFav(c);renderBr()}catch(e){}
     try{NP.setFav({on:S.fav.some(function(f){return key(f)==key(c)})})}catch(e){}})}catch(e){}
@@ -3267,6 +3304,33 @@ html body #home #hch .home-hero.yhero .yh-btn{animation:yhBtn 2.6s ease-in-out i
     else if(cur!==ST.last){ST.last=cur;var o=rect();try{NP.place({x:o.x,y:o.y,w:o.w,h:o.h})}catch(x){}}
   },400);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&ST.on&&!ST.full&&ST.cur){ST.vis=false;show(ST.cur)}});
+})();
+</script>
+<script id="glystv-ui-update">
+/* Actualiza solo la interfaz (index.html) desde el release ui-latest, sin compilar APK. Se aplica al reiniciar la app. */
+(function(){
+  var C=window.Capacitor,native=!!(C&&((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()!=='web')));
+  var UIV=parseInt('__UIV__',10)||0;
+  var API='https://api.github.com/repos/GLYSTV/GLYSTV-PRO/releases/tags/ui-latest';
+  function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function tx(u,ms,hd){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},ms);
+    return fetch(u,{signal:ac.signal,cache:'no-store',headers:hd||{}}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.text()},function(e){clearTimeout(tm);throw e})}
+  function check(){
+    return tx(API,15000,{'Accept':'application/vnd.github+json'}).then(function(t){
+      var j=JSON.parse(t),a=(j.assets||[]).filter(function(x){return /^ui-\d+\.html$/.test(x.name||'')})[0];
+      if(!a||!/^https:\/\/github\.com\//.test(a.browser_download_url||''))return;
+      var v=+/\d+/.exec(a.name)[0],cur=0;
+      try{var c=JSON.parse(lsg('g_ui')||'null');cur=(c&&c.v)||0}catch(e){}
+      if(v<=Math.max(UIV,cur))return;
+      return tx(a.browser_download_url,60000).then(function(h){
+        if(h.length<20000||h.indexOf('data-glystv-'+'protected')<0)return;
+        lss('g_ui',JSON.stringify({v:v,html:h}));
+        try{toast('Interfaz actualizada. Se aplicará al reiniciar la app')}catch(e){}
+      });
+    }).catch(function(){});
+  }
+  if(native&&UIV){setTimeout(check,9000);setInterval(check,216e5)}
 })();
 </script>
 <style id="glystv-brel">#br .brtop #bRel{display:flex!important}#br .brtop #bRel.spin svg{animation:glRel 1s linear infinite}@keyframes glRel{to{transform:rotate(360deg)}}</style>

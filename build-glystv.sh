@@ -45,6 +45,10 @@ else
   echo "AVISO: no se pudo descargar Poppins; se usa Google Fonts"
 fi
 
+UIV="${UIV:-$(date -u +%Y%m%d%H%M)}"
+export BUILD_NUMBER="${BUILD_NUMBER:-0}" UIV
+sed -i "s/__UIV__/${UIV}/" www/index.html
+
 # Cifra index.html dentro del APK (debe ser lo ÚLTIMO que se le haga a www/index.html)
 if [ -f tools/protect.mjs ]; then node tools/protect.mjs www/index.html; fi
 
@@ -430,6 +434,13 @@ public class NativePlayerPlugin extends Plugin {
   private boolean full = false;
   private int rx = 0, ry = 0, rw = 400, rh = 225;
   private String curUrl = "";
+  private TextView tNow, tNowT, tNext, tNextT;
+  private View progFill, progRest;
+  private LinearLayout listPanel;
+  private FrameLayout topBar;
+  private org.json.JSONArray chNames = new org.json.JSONArray();
+  private int chOff = 0, chCur = -1;
+
   private boolean triedTs = false;
 
   /* Controles en pantalla completa (TV en vivo) */
@@ -442,7 +453,9 @@ public class NativePlayerPlugin extends Plugin {
   private static final String[] ASP = {"Normal", "Zoom", "Estirar"};
   private final Runnable hideCtl = new Runnable() {
     @Override public void run() {
+      if (listPanel != null && listPanel.getParent() != null) return;
       if (ctl != null) ctl.setVisibility(View.GONE);
+      if (topBar != null) topBar.setVisibility(View.GONE);
       if (tTitle != null) tTitle.setVisibility(View.GONE);
       if (holder != null && full) holder.requestFocus();
     }
@@ -497,7 +510,7 @@ public class NativePlayerPlugin extends Plugin {
       try {
         ensurePlayer();
         String pt = call.getString("title");
-        if (pt != null) title = pt;
+        if (pt != null) { title = pt; if (tTitle != null) tTitle.setText(title); }
         rx = x; ry = y; rw = w; rh = h;
         attach();
         if (!url.equals(curUrl)) {
@@ -662,11 +675,14 @@ public class NativePlayerPlugin extends Plugin {
       }
     });
     holder.setOnKeyListener((v, code, ev) -> {
-      if (full && ev.getAction() == KeyEvent.ACTION_DOWN && ctl != null
-          && ctl.getVisibility() != View.VISIBLE && code != KeyEvent.KEYCODE_BACK) {
-        showCtl();
-        if (bFull != null) bFull.requestFocus();
-        return true;
+      if (full && ev.getAction() == KeyEvent.ACTION_DOWN && code != KeyEvent.KEYCODE_BACK) {
+        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) { notifyZap(1); return true; }
+        if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { notifyZap(-1); return true; }
+        if (ctl != null && ctl.getVisibility() != View.VISIBLE) {
+          showCtl();
+          if (bFull != null) bFull.requestFocus();
+          return true;
+        }
       }
       return false;
     });
@@ -702,7 +718,7 @@ public class NativePlayerPlugin extends Plugin {
     if (holder != null) holder.setFocusable(on);
     if (tTitle != null) {
       tTitle.setText(title);
-      if (!on) tTitle.setVisibility(View.GONE);
+      if (!on) { tTitle.setVisibility(View.GONE); if (topBar != null) topBar.setVisibility(View.GONE); }
     }
     if (ctl != null) {
       holder.removeCallbacks(hideCtl);
@@ -868,7 +884,7 @@ public class NativePlayerPlugin extends Plugin {
     tTitle.setSingleLine(true);
     tTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
     tTitle.setShadowLayer(6, 2, 2, Color.BLACK);
-    tTitle.setPadding(48, 32, 48, 64);
+    tTitle.setPadding(dp(84), 32, dp(84), 64);
     tTitle.setBackground(new android.graphics.drawable.GradientDrawable(
         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
         new int[]{Color.argb(225, 0, 0, 0), Color.TRANSPARENT}));
@@ -884,48 +900,68 @@ public class NativePlayerPlugin extends Plugin {
         new int[]{Color.argb(235, 0, 0, 0), Color.TRANSPARENT}));
     ctl.setVisibility(View.GONE);
 
-    LinearLayout pills = new LinearLayout(a);
-    pills.setOrientation(LinearLayout.HORIZONTAL);
-    pills.setGravity(Gravity.END);
     tAspect = mkBtn("", false);
     tAudio = mkBtn("", false);
-    pills.addView(tAspect, lp(ViewGroup.LayoutParams.WRAP_CONTENT, 0f, 8));
-    pills.addView(tAudio, lp(ViewGroup.LayoutParams.WRAP_CONTENT, 0f, 8));
-    ctl.addView(pills, new LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    bFav = mkBtn("", false);
 
-    TextView tTime = new TextView(a);
-    tLive = tTime;
-    tTime.setText("● EN VIVO");
-    tTime.setTextColor(Color.rgb(255, 80, 90));
-    tTime.setTextSize(16);
-    tTime.setShadowLayer(4, 1, 1, Color.BLACK);
-    tTime.setPadding(12, 12, 12, 12);
-    ctl.addView(tTime, new LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    LinearLayout epg = new LinearLayout(a);
+    epg.setOrientation(LinearLayout.VERTICAL);
+    epg.setPadding(dp(8), 0, dp(8), dp(8));
+    LinearLayout r1 = new LinearLayout(a);
+    tNow = epgTv(); tNowT = epgTv(); tNext = epgTv(); tNextT = epgTv();
+    r1.addView(tNow, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    r1.addView(tNowT, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    LinearLayout pr = new LinearLayout(a);
+    pr.setBackgroundColor(Color.argb(80, 255, 255, 255));
+    progFill = new View(a);
+    progFill.setBackgroundColor(BICHE_C);
+    progRest = new View(a);
+    pr.addView(progFill, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0f));
+    pr.addView(progRest, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 100f));
+    LinearLayout.LayoutParams prp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4));
+    prp.setMargins(0, dp(6), 0, dp(6));
+    LinearLayout r2 = new LinearLayout(a);
+    r2.addView(tNext, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    r2.addView(tNextT, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    epg.addView(r1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    epg.addView(pr, prp);
+    epg.addView(r2, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    ctl.addView(epg, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
     LinearLayout row = new LinearLayout(a);
     row.setOrientation(LinearLayout.HORIZONTAL);
-    TextView bBack = mkBtn("‹ Volver", false);
-    TextView bOpt = mkBtn("⚙ Opciones", false);
-    bFull = mkBtn("⛶ Pantalla", true);
-    bFav = mkBtn("☆ Favorito", false);
-    row.addView(bBack, lp(0, 1f, 8));
-    row.addView(bOpt, lp(0, 1f, 8));
-    row.addView(bFull, lp(0, 1f, 8));
-    row.addView(bFav, lp(0, 1f, 8));
+    TextView bPrev = barBtn("|\u25C0", "Canal anterior");
+    bFull = barBtn("\u2630", "Lista de canales");
+    TextView bAsp = barBtn("\u25A3", "Relaci\u00f3n de aspecto");
+    TextView bOpt = barBtn("\u2699", "Audio y ajustes");
+    TextView bNextC = barBtn("\u25B6|", "Canal siguiente");
+    row.addView(bPrev, lp(0, 1f, 6));
+    row.addView(bFull, lp(0, 1f, 6));
+    row.addView(bAsp, lp(0, 1f, 6));
+    row.addView(bOpt, lp(0, 1f, 6));
+    row.addView(bNextC, lp(0, 1f, 6));
     ctl.addView(row, new LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-    bBack.setOnClickListener(view -> closeFull());
-    bFull.setOnClickListener(view -> closeFull());
+    bPrev.setOnClickListener(view -> notifyZap(-1));
+    bNextC.setOnClickListener(view -> notifyZap(1));
+    bFull.setOnClickListener(view -> openList());
+    bAsp.setOnClickListener(view -> cycleAspect());
     bOpt.setOnClickListener(view -> showOptions());
-    bFav.setOnClickListener(view -> {
-      notifyListeners("fav", new JSObject());
-      showCtl();
-    });
-    tAspect.setOnClickListener(view -> cycleAspect());
-    tAudio.setOnClickListener(view -> cycleAudio());
+
+    TextView backB = roundBtn("\u2190");
+    TextView gear = roundBtn("\u2699");
+    backB.setOnClickListener(view -> closeFull());
+    gear.setOnClickListener(view -> showOptions());
+    topBar = new FrameLayout(a);
+    FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(dp(50), dp(50), Gravity.START | Gravity.TOP);
+    bl.setMargins(dp(16), dp(14), 0, 0);
+    topBar.addView(backB, bl);
+    FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(dp(50), dp(50), Gravity.END | Gravity.TOP);
+    gl.setMargins(0, dp(14), dp(16), 0);
+    topBar.addView(gear, gl);
+    topBar.setVisibility(View.GONE);
+    holder.addView(topBar, new FrameLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
 
     holder.addView(ctl, new FrameLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
@@ -947,6 +983,7 @@ public class NativePlayerPlugin extends Plugin {
     refreshQuality();
     ctl.setVisibility(View.VISIBLE);
     if (tTitle != null && full) tTitle.setVisibility(View.VISIBLE);
+    if (topBar != null && full) topBar.setVisibility(View.VISIBLE);
     holder.removeCallbacks(hideCtl);
     holder.postDelayed(hideCtl, 3000);
   }
@@ -1012,16 +1049,163 @@ public class NativePlayerPlugin extends Plugin {
     final String[] items = {
         "Relación de aspecto: " + ASP[aspectMode],
         "Audio: " + (audioName.isEmpty() ? "Automática" : audioName),
-        muted ? "Activar sonido" : "Silenciar"
+        muted ? "Activar sonido" : "Silenciar",
+        fav ? "Quitar de favoritos" : "A\u00f1adir a favoritos"
     };
     new android.app.AlertDialog.Builder(getActivity())
         .setTitle("Opciones")
         .setItems(items, (d, which) -> {
           if (which == 0) cycleAspect();
           else if (which == 1) cycleAudio();
-          else toggleMute();
+          else if (which == 2) toggleMute();
+          else notifyListeners("fav", new JSObject());
         })
         .show();
+  }
+
+  private static final int BICHE_C = Color.rgb(34, 211, 238);
+
+  private int dp(int v) {
+    return (int) (v * getActivity().getResources().getDisplayMetrics().density + 0.5f);
+  }
+
+  private void notifyZap(int dir) {
+    JSObject o = new JSObject();
+    o.put("dir", dir);
+    notifyListeners("zap", o);
+    showCtl();
+  }
+
+  private TextView epgTv() {
+    TextView t = new TextView(getActivity());
+    t.setTextColor(Color.WHITE);
+    t.setTextSize(15);
+    t.setSingleLine(true);
+    t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+    t.setShadowLayer(4, 1, 1, Color.BLACK);
+    t.setPadding(0, dp(2), dp(8), dp(2));
+    return t;
+  }
+
+  private TextView barBtn(String icon, String label) {
+    TextView b = mkBtn("", false);
+    android.text.SpannableString sp = new android.text.SpannableString(icon + "\n" + label);
+    sp.setSpan(new android.text.style.RelativeSizeSpan(1.8f), 0, icon.length(), 0);
+    b.setText(sp);
+    b.setSingleLine(false);
+    b.setMaxLines(2);
+    b.setTextSize(15);
+    b.setMinHeight(dp(72));
+    b.setPadding(8, 14, 8, 14);
+    return b;
+  }
+
+  private android.graphics.drawable.Drawable ovalBg(boolean focus) {
+    android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+    g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+    if (focus) {
+      g.setColor(Color.rgb(255, 201, 40));
+      g.setStroke(4, Color.WHITE);
+    } else {
+      g.setColor(Color.argb(215, 20, 17, 47));
+      g.setStroke(2, Color.argb(150, 123, 100, 210));
+    }
+    return g;
+  }
+
+  private TextView roundBtn(String t) {
+    TextView b = new TextView(getActivity());
+    b.setText(t);
+    b.setTextColor(Color.WHITE);
+    b.setTextSize(24);
+    b.setGravity(Gravity.CENTER);
+    b.setFocusable(true);
+    b.setClickable(true);
+    b.setBackground(ovalBg(false));
+    b.setOnFocusChangeListener((view, f) -> {
+      view.setBackground(ovalBg(f));
+      if (f) showCtl();
+    });
+    return b;
+  }
+
+  @PluginMethod
+  public void epg(final PluginCall call) {
+    final String n = call.getString("now", "");
+    final String nt = call.getString("nowT", "");
+    final String x = call.getString("next", "");
+    final String xt = call.getString("nextT", "");
+    final int pct = Math.max(0, Math.min(100, call.getInt("pct", 0)));
+    getActivity().runOnUiThread(() -> {
+      if (tNow != null) {
+        tNow.setText(n); tNowT.setText(nt); tNext.setText(x); tNextT.setText(xt);
+        progFill.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, (float) pct));
+        progRest.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, (float) (100 - pct)));
+      }
+      call.resolve();
+    });
+  }
+
+  @PluginMethod
+  public void channels(final PluginCall call) {
+    org.json.JSONArray names = call.getArray("names");
+    chNames = names == null ? new org.json.JSONArray() : names;
+    chOff = call.getInt("off", 0);
+    chCur = call.getInt("cur", -1);
+    call.resolve();
+  }
+
+  private void closeList() {
+    if (listPanel != null && listPanel.getParent() != null) {
+      ((ViewGroup) listPanel.getParent()).removeView(listPanel);
+    }
+    listPanel = null;
+  }
+
+  private void openList() {
+    if (holder == null) return;
+    closeList();
+    android.app.Activity a = getActivity();
+    listPanel = new LinearLayout(a);
+    listPanel.setOrientation(LinearLayout.VERTICAL);
+    listPanel.setBackgroundColor(Color.argb(245, 8, 6, 20));
+    TextView hd = new TextView(a);
+    hd.setText("Lista de canales");
+    hd.setTextColor(Color.WHITE);
+    hd.setTextSize(18);
+    hd.setPadding(dp(16), dp(14), dp(16), dp(10));
+    listPanel.addView(hd);
+    final android.widget.ScrollView sv = new android.widget.ScrollView(a);
+    LinearLayout box = new LinearLayout(a);
+    box.setOrientation(LinearLayout.VERTICAL);
+    View focusItem = null;
+    for (int i = 0; i < chNames.length(); i++) {
+      final int idx = chOff + i;
+      TextView t = mkBtn(chNames.optString(i, ""), idx == chCur);
+      t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+      t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+      t.setMinHeight(dp(52));
+      t.setOnClickListener(view -> {
+        closeList();
+        JSObject o = new JSObject();
+        o.put("idx", idx);
+        notifyListeners("zap", o);
+        showCtl();
+        if (bFull != null) bFull.requestFocus();
+      });
+      box.addView(t, lp(ViewGroup.LayoutParams.MATCH_PARENT, 0f, 3));
+      if (idx == chCur) focusItem = t;
+    }
+    sv.addView(box);
+    listPanel.addView(sv, new LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+    int w = Math.max(dp(280), holder.getWidth() * 38 / 100);
+    holder.addView(listPanel, new FrameLayout.LayoutParams(w, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+    final View fi = focusItem != null ? focusItem : (box.getChildCount() > 0 ? box.getChildAt(0) : null);
+    if (fi != null) {
+      fi.requestFocus();
+      sv.post(() -> sv.scrollTo(0, Math.max(0, fi.getTop() - dp(120))));
+    }
   }
 
   private static String describe(PlaybackException e) {
