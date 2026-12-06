@@ -3197,8 +3197,9 @@ html body #br #ls:not(.grid) .ch .fv{font-size:calc(var(--chH,34px) * .55)!impor
 /* ===== Banner de inicio con vida =====
    La imagen NO está dentro de index.html: es el archivo suelto "banner-inicio.jpg" (1266 x 230).
    Para cambiarla algún día, reemplaza ese archivo por otro con el mismo nombre y tamaño. */
-html body #home #hch .home-hero.yhero .yh-art::after{z-index:1;transform-origin:62% 50%;animation:yhKen 18s ease-in-out infinite alternate;will-change:transform}
-@keyframes yhKen{0%{transform:scale(1) translate3d(0,0,0)}100%{transform:scale(1.07) translate3d(-1.2%,.6%,0)}}
+html body #home #hch .home-hero.yhero .yh-art::after{z-index:1;transform-origin:0% 50%;animation:yhKen 18s ease-in-out infinite alternate;will-change:transform}
+/* El texto "Cree, Ora, Confía y Avanza" está a ~1% del borde izquierdo de la imagen: el zoom parte del borde izquierdo y no se desplaza, para no recortarlo. */
+@keyframes yhKen{0%{transform:scale(1)}100%{transform:scale(1.05)}}
 /* destello de luz que cruza el banner */
 html body #home #hch .home-hero.yhero .yh-art::before{display:block!important;content:"";position:absolute;top:0;bottom:0;left:0;right:auto;width:38%;z-index:2;pointer-events:none;mix-blend-mode:screen;filter:none;
  background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.26) 50%,rgba(255,255,255,0) 100%);
