@@ -41,3 +41,6 @@ v28 - Mis listas (como Ultra4K)
 - Boton "Listas" en el inicio y en el login: guarda varias cuentas, cambia entre ellas, elimina o agrega otra sin borrar ninguna (muestra "Activa").
 - Login: "Cargar lista M3U manualmente", "Mis listas guardadas" y "Volver sin cambiar de cuenta".
 - Una cuenta Xtream = un usuario (ya no se duplica si cambia el servidor).
+
+
+Revisión 06-12-2026: TV en vivo, Películas y Series muestran 10 filas (antes 12) en las columnas de carpetas y canales, con letras más grandes. Solo cambia index.html.

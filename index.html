@@ -3099,7 +3099,7 @@ input,select,textarea{border-color:#304971!important}
 
 
 <style id="glystv-landscape-14carpetas">
-/* ===== Pantalla 100% horizontal + 14 carpetas visibles en la primera columna =====
+/* ===== Pantalla 100% horizontal + 10 carpetas visibles en la primera columna =====
    La altura de cada carpeta (--catH) la calcula el script de abajo para que quepan
    14 filas sin importar el tamaño de la pantalla. Se conservan buscador, título y hora. */
 html body #br .brtop{padding:4px 12px!important;min-height:0!important;gap:8px!important;align-items:center!important}
@@ -3116,7 +3116,7 @@ html body #br #cc .cat,html body #br #cc .cat.allch{
  margin:0 0 2px!important;padding:0 8px!important;gap:6px!important;
  display:flex!important;align-items:center!important;box-sizing:border-box!important;
  white-space:nowrap!important;overflow:hidden!important;line-height:1!important;
- font-size:clamp(10px,calc(var(--catH,27px) * .42),14px)!important;border-radius:8px!important;flex:none!important}
+ font-size:clamp(11px,calc(var(--catH,27px) * .46),17px)!important;border-radius:8px!important;flex:none!important}
 html body #br #cc .cat small{position:static!important;top:auto!important;left:auto!important;transform:none!important;min-width:14px!important;font-size:inherit!important;line-height:1!important;flex:none!important;display:inline-block!important;align-self:center!important}
 html body #br #cc .cat span{flex:1!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 html body #br #cc .cat em{flex:none!important;font-size:calc(var(--catH,27px) * .36)!important;line-height:1!important;padding:2px 6px!important}
@@ -3141,27 +3141,27 @@ html body #br:not(.vm) #rt #inf .eplbar{margin-top:5px!important;height:4px!impo
 html body #br:not(.vm) #rt #inf .eplq{font-size:10px!important;margin-top:3px!important}
 html body #br:not(.vm) #rt #inf .epnx{font-size:10px!important;margin-top:7px!important}
 html body #br:not(.vm) #rt #inf .ep{font-size:11px!important;line-height:1.25!important;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Películas y Series: misma columna de 12 carpetas, más ancha para leer los nombres */
+/* Películas y Series: misma columna de 10 carpetas, más ancha para leer los nombres */
 html body #br.vm .brb{grid-template-columns:225px minmax(0,1fr)!important}
-html body #br.vm #cc .cth{letter-spacing:0!important;text-transform:none!important;font-size:12px!important;overflow:hidden!important;text-overflow:ellipsis!important}
-/* Segunda columna (canales): 12 filas visibles */
+html body #br.vm #cc .cth{letter-spacing:0!important;text-transform:none!important;font-size:14px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* Segunda columna (canales): 10 filas visibles */
 html body #br #ls:not(.grid){padding:3px!important;overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none}
 html body #br #ls:not(.grid)::-webkit-scrollbar{display:none}
 html body #br #ls:not(.grid) .ch{
  height:var(--chH,34px)!important;min-height:0!important;max-height:none!important;
  margin:0 0 2px!important;padding:0 8px!important;gap:8px!important;box-sizing:border-box!important;
  display:flex!important;align-items:center!important;overflow:hidden!important;flex:none!important;border-radius:9px!important}
-html body #br #ls:not(.grid) .ch small{position:static!important;transform:none!important;min-width:22px!important;font-size:clamp(9px,calc(var(--chH,34px) * .36),13px)!important;line-height:1!important}
+html body #br #ls:not(.grid) .ch small{position:static!important;transform:none!important;min-width:22px!important;font-size:clamp(10px,calc(var(--chH,34px) * .38),15px)!important;line-height:1!important}
 html body #br #ls:not(.grid) .ch img,html body #br #ls:not(.grid) .ch .ph{
  position:static!important;width:calc(var(--chH,34px) - 8px)!important;height:calc(var(--chH,34px) - 8px)!important;
  min-width:calc(var(--chH,34px) - 8px)!important;font-size:calc(var(--chH,34px) * .45)!important;border-radius:6px!important;flex:none!important}
 html body #br #ls:not(.grid) .ch .nm{flex:1!important;min-width:0!important;line-height:1!important;
- font-size:clamp(10px,calc(var(--chH,34px) * .42),15px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ font-size:clamp(11px,calc(var(--chH,34px) * .46),18px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html body #br #ls:not(.grid) .ch .fv{font-size:calc(var(--chH,34px) * .55)!important;line-height:1!important;padding:0 4px!important}
 </style>
 <script id="glystv-landscape-14carpetas-js">
 (function(){
- var N=12;                 /* carpetas y canales visibles en las dos columnas */
+ var N=10;                 /* carpetas y canales visibles en las dos columnas */
  var GAP=2;                /* separación entre filas (px) */
  function fit(){
   try{
@@ -3172,7 +3172,7 @@ html body #br #ls:not(.grid) .ch .fv{font-size:calc(var(--chH,34px) * .55)!impor
    if(!(inner>0))return;
    var rows=N+(cc.querySelector('.cth')?1:0);
    var h=(inner-rows*GAP)/rows-0.12;
-   h=Math.floor(Math.max(18,Math.min(h,44))*100)/100;
+   h=Math.floor(Math.max(18,Math.min(h,60))*100)/100;
    cc.style.setProperty('--catH',h+'px');
    var ls=document.getElementById('ls');
    if(ls&&!ls.classList.contains('grid')){
@@ -3180,7 +3180,7 @@ html body #br #ls:not(.grid) .ch .fv{font-size:calc(var(--chH,34px) * .55)!impor
     var li=ls.clientHeight-parseFloat(ls_cs.paddingTop||0)-parseFloat(ls_cs.paddingBottom||0);
     if(li>0){
      var lh=(li-N*GAP)/N-0.12;
-     lh=Math.floor(Math.max(20,Math.min(lh,48))*100)/100;
+     lh=Math.floor(Math.max(20,Math.min(lh,64))*100)/100;
      ls.style.setProperty('--chH',lh+'px');
     }
    }
