@@ -2218,6 +2218,7 @@ $('srAsp').onclick=function(){$('pvR').click()};
 $('srCfg').onclick=function(){$('pvO').click()};
 $('srMore').onclick=function(){pv.classList.toggle('more');$('srMore').textContent=pv.classList.contains('more')?'Menos':'Más'};
 
+try{localStorage.removeItem('g_try')}catch(e){} /* arranque correcto: confirma la interfaz descargada (ver tools/protect.mjs) */
 (function(){var i=document.getElementById('intro');if(!i)return;var done=0;function end(){if(done)return;done=1;i.classList.add('out');setTimeout(function(){if(i.parentNode)i.parentNode.removeChild(i)},700)}
 try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){end();return}}catch(e){}
 setTimeout(end,2800);i.addEventListener('click',end);document.addEventListener('keydown',end,{once:true,capture:true})})();
@@ -3322,6 +3323,7 @@ html body #home #hch .home-hero.yhero .yh-btn{animation:yhBtn 2.6s ease-in-out i
       if(!a||!/^https:\/\/github\.com\//.test(a.browser_download_url||''))return;
       var v=+/\d+/.exec(a.name)[0],cur=0;
       try{var c=JSON.parse(lsg('g_ui')||'null');cur=(c&&c.v)||0}catch(e){}
+      cur=Math.max(cur,+lsg('g_bad')||0);
       if(v<=Math.max(UIV,cur))return;
       return tx(a.browser_download_url,60000).then(function(h){
         if(h.length<20000||h.indexOf('data-glystv-'+'protected')<0)return;
