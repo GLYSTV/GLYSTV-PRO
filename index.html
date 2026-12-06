@@ -1067,11 +1067,12 @@ if(!Array.isArray(ls))throw new Error('El servidor no devolvió una lista válid
 var rawAllowed=d.user_info.allowed_output_formats;
 var allowed=(Array.isArray(rawAllowed)?rawAllowed:[]).map(function(x){return String(x).toLowerCase().replace(/^\./,'')});
 var __rows=[],__groups=[],__gi={};
+/* fmts va FUERA del map: antes estaba dentro y liveCacheSave(...) fallaba en silencio (ReferenceError), así que la caché de canales nunca se guardaba. */
+var fmts=allowed.length?allowed.filter(function(x){return x==='m3u8'||x==='ts'}):['m3u8','ts'];
+if(!fmts.length)fmts=['m3u8','ts'];
 var __out=ls.map(function(c){
 var b=ss.s+'/live/'+encodeURIComponent(ss.u)+'/'+encodeURIComponent(ss.p)+'/'+c.stream_id;
 var direct=String(c.direct_source||'').trim();
-var fmts=allowed.length?allowed.filter(function(x){return x==='m3u8'||x==='ts'}):['m3u8','ts'];
-if(!fmts.length)fmts=['m3u8','ts'];
 var urls=[];
 if(direct&&/^https?:\/\//i.test(direct))urls.push(direct);
 fmts.forEach(function(ext){var u=b+'.'+ext;if(urls.indexOf(u)<0)urls.push(u)});
@@ -1174,7 +1175,7 @@ if(!r.l||!r.l.length)return;
 /* solo se reemplaza la lista si el usuario aún no entró a la app; si ya está dentro, queda guardada para la próxima vez */
 if($('app').style.display!=='flex'&&S.sess&&S.sess.u===ss.u){S.chs=prep(r.l);S.sess=r.active;sv('pro_sess',r.active)}
 }catch(e){
-if(e&&e.message==='Usuario o contraseña incorrectos.'){try{localStorage.removeItem('pro_lc');sv('pro_sess',null)}catch(x){}location.reload()}
+/* Una actualización en segundo plano NUNCA borra la sesión guardada: un solo servidor que responda "incorrecto" (o una falla de red) no debe sacarte de tu cuenta. Solo "Salir" la borra. */
 }}
 async function enter(ss,auto){
 msg(ss.m3u?'Conectando con la lista…':'Conectando automáticamente…');
@@ -1811,7 +1812,19 @@ peer.on('error',function(){txt('Sin conexión con el servicio del QR.')})
 })})
 })();
 /* ---------- Inicio ---------- */
-(function(){if(new URLSearchParams(location.search).get('pair'))return;var s=S.sess;if(s){$('srv').value=s.s||'';$('usr').value=s.u||'';if(s.m3u||s.s)enter(s,true)}})();
+/* Entrada automática: con una sesión guardada no se muestra el formulario de login; se ve "Entrando a tu cuenta…" y se pasa directo al inicio.
+   Si falla por red se reintenta 1 vez; el login solo aparece si es un error real (datos incorrectos) o pasan 30 s. */
+(function(){if(new URLSearchParams(location.search).get('pair'))return;var s=S.sess;if(s){$('srv').value=s.s||'';$('usr').value=s.u||'';if(s.m3u||s.s){
+var H=document.documentElement,sp=document.createElement('div'),pm=null,wd=0;
+sp.id='autoSplash';sp.innerHTML='<div><i></i><b>Entrando a tu cuenta…</b><small></small></div>';document.body.appendChild(sp);H.classList.add('autologin');
+var sm=sp.querySelector('small');
+function end(){clearTimeout(wd);clearInterval(pm);H.classList.remove('autologin');try{sp.parentNode&&sp.parentNode.removeChild(sp)}catch(e){}}
+function ok(){return $('login').style.display==='none'}
+function run(n){return Promise.resolve(enter(s,true)).then(function(){
+if(!ok()&&n<1&&!/incorrectos/i.test($('lerr').textContent||''))return new Promise(function(r){setTimeout(r,2000)}).then(function(){return run(n+1)})})}
+pm=setInterval(function(){var v=$('loginStatus');sm.textContent=v&&!v.classList.contains('error')?v.textContent:''},300);
+wd=setTimeout(end,30000);
+run(0).then(end,end)}}})();
 
 (function(){function d(){var t=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});[].forEach.call(document.querySelectorAll('.cl'),function(e){e.setAttribute('data-d',t)})}d();setInterval(d,60000)})();
 
@@ -3192,6 +3205,15 @@ html body #br #ls:not(.grid) .ch .fv{font-size:calc(var(--chH,34px) * .55)!impor
 })();
 </script>
 
+
+<style id="glystv-autologin">
+html.autologin #login{visibility:hidden!important}
+#autoSplash{position:fixed;inset:0;z-index:9;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 42%,#102b60 0%,#121319 42%,#000 82%);color:#fff}
+#autoSplash b{display:block;font-size:clamp(16px,2.6vw,22px);font-weight:600;margin-top:18px}
+#autoSplash small{display:block;min-height:1.4em;margin-top:8px;color:#a8c8ff;font-size:clamp(11px,1.8vw,14px)}
+#autoSplash i{display:block;width:46px;height:46px;margin:0 auto;border-radius:50%;border:4px solid #ffffff22;border-top-color:#4d9bff;animation:asSpin .9s linear infinite}
+@keyframes asSpin{to{transform:rotate(360deg)}}
+</style>
 
 <style id="glystv-banner-vida">
 /* ===== Banner de inicio con vida =====
