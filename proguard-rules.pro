@@ -32,3 +32,7 @@
 -keep class dev.jdtech.mpv.** { *; }
 -dontwarn dev.jdtech.mpv.**
 -keep class com.glystv.app.AltPlayerActivity { *; }
+
+# --- IJK (ijkplayer): se llama por reflexión desde AltPlayerActivity ---
+-keep class tv.danmaku.ijk.media.player.** { *; }
+-dontwarn tv.danmaku.ijk.media.player.**

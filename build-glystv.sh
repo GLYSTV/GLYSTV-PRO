@@ -2067,6 +2067,7 @@ public class PlayerActivity extends Activity {
     it.add("Buffer: " + BUF_NAMES[bufferProfile()]);
     it.add("Reproducir con VLC");
     it.add("Reproducir con MPV");
+    it.add("Reproducir con IJK");
     new SideMenu(this)
         .setTitle("Opciones")
         .setItems(it.toArray(new String[0]), (d, w) -> {
@@ -2079,6 +2080,7 @@ public class PlayerActivity extends Activity {
           else if (w == 6) pickBuffer();
           else if (w == 7) launchAlt("vlc");
           else if (w == 8) launchAlt("mpv");
+          else if (w == 9) launchAlt("ijk");
         }).show();
   }
 
@@ -2521,8 +2523,8 @@ public class PlayerActivity extends Activity {
     /* Último recurso: probar con VLC y luego MPV (salvo que el enlace no exista: HTTP 404) */
     if (!altLaunched && (info == null || !info.startsWith("HTTP 404"))) {
       altLaunched = true;
-      status.setText("Probando con VLC…");
-      if (launchAlt("vlc")) return;
+      status.setText("Probando con otro reproductor…");
+      if (launchAlt("ijk")) return;
     }
     /* Mensaje sencillo para el usuario; no mostrar códigos ni registros técnicos. */
     String det = "";
@@ -2676,7 +2678,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 
 /*
- * Reproductores de respaldo: VLC (LibVLC) y MPV (libmpv).
+ * Reproductores de respaldo: IJK (ijkplayer + FFmpeg), VLC (LibVLC) y MPV (libmpv).
  * Se usan SOLO cuando ExoPlayer no puede abrir un contenido (o si el usuario los elige a mano).
  * Las librerías se llaman por reflexión: si alguna no está en la APK, ese reproductor se omite
  * y la app sigue funcionando con normalidad.
@@ -2711,6 +2713,11 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
 
   /* VLC */
   private Object libVlc, vlcMp, vlcVout;
+  /* IJK (ijkplayer + FFmpeg completo, decodifica video por software) */
+  private Object ijkMp;
+  private volatile boolean ijkPrepared = false, ijkErr = false, ijkDone = false;
+  private boolean ijkStartCalled = false;
+  private int ijkVw = 0, ijkVh = 0;
   /* MPV */
   private boolean mpvUp = false;
   private Class<?> mpvCls;
@@ -2810,6 +2817,8 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   }
 
   private boolean isVlc() { return "vlc".equals(engine); }
+  private boolean isIjk() { return "ijk".equals(engine); }
+  private String engLabel() { return isVlc() ? "VLC" : isIjk() ? "IJK" : "MPV"; }
 
   /* ===================== Ciclo de vida ===================== */
   @Override
@@ -2830,8 +2839,10 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     startPos = getIntent().getLongExtra("pos", 0);
     String first = getIntent().getStringExtra("engine");
 
-    /* Orden de intentos: VLC con hasta 2 enlaces y después MPV con el enlace original */
+    /* Orden de intentos: IJK (FFmpeg completo) -> VLC con hasta 2 enlaces -> MPV con el enlace original.
+       Si el usuario eligió VLC o MPV a mano, se respeta su elección (VLC -> MPV, o solo MPV). */
     if (!"mpv".equals(first)) {
+      if (!"vlc".equals(first)) attempts.add(new String[]{"ijk", urls[0]});
       for (int i = 0; i < urls.length && i < 2; i++) attempts.add(new String[]{"vlc", urls[i]});
     }
     attempts.add(new String[]{"mpv", urls[0]});
@@ -2930,9 +2941,9 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     engineStarted = false;
     isLive = !(curUrl.contains("/movie/") || curUrl.contains("/series/"));
     t0 = SystemClock.elapsedRealtime();
-    tEngine.setText(isVlc() ? "VLC" : "MPV");
+    tEngine.setText(engLabel());
     tStatus.setVisibility(View.VISIBLE);
-    tStatus.setText("Probando con " + (isVlc() ? "VLC" : "MPV") + "…");
+    tStatus.setText("Probando con " + engLabel() + "…");
     ovl.setVisibility(View.VISIBLE);
     bar.setProgress(0);
     tTime.setText("");
@@ -2947,7 +2958,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
 
   private void failAttempt(String why) {
     if (destroyed) return;
-    errLog.append(isVlc() ? "VLC: " : "MPV: ").append(why).append("\n");
+    errLog.append(engLabel()).append(": ").append(why).append("\n");
     nextAttempt();
   }
 
@@ -2959,7 +2970,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     sv = null;
     ovl.setVisibility(View.VISIBLE);
     tTime.setText("");
-    tEngine.setText("ExoPlayer · VLC · MPV");
+    tEngine.setText("ExoPlayer · IJK · VLC · MPV");
     tStatus.setVisibility(View.VISIBLE);
     String d = errLog.toString().trim();
     if (d.length() > 220) d = d.substring(0, 220);
@@ -2972,7 +2983,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     if (destroyed || finalFail || engineStarted) return;
     engineStarted = true;
     try {
-      if (isVlc()) startVlc(); else startMpv();
+      if (isVlc()) startVlc(); else if (isIjk()) startIjk(); else startMpv();
     } catch (Throwable t) {
       String m = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
       if (m.length() > 90) m = m.substring(0, 90);
@@ -3170,6 +3181,143 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     }).start();
   }
 
+  /* ===================== IJK (ijkplayer + FFmpeg completo) ===================== */
+  private static final String IJK = "tv.danmaku.ijk.media.player.";
+
+  private Object ijkListener(String iface) throws Exception {
+    Class<?> ic = Class.forName(IJK + "IMediaPlayer$" + iface);
+    return java.lang.reflect.Proxy.newProxyInstance(ic.getClassLoader(), new Class<?>[]{ic},
+        new java.lang.reflect.InvocationHandler() {
+          @Override
+          public Object invoke(Object proxy, Method m, Object[] args) {
+            String n = m.getName();
+            if (n.equals("onPrepared")) { ijkPrepared = true; return null; }
+            if (n.equals("onCompletion")) { ijkDone = true; return null; }
+            if (n.equals("onError")) { ijkErr = true; return Boolean.TRUE; }
+            if (n.equals("onInfo")) return Boolean.FALSE;
+            if (n.equals("hashCode")) return Integer.valueOf(System.identityHashCode(proxy));
+            if (n.equals("equals")) return Boolean.valueOf(args != null && args.length > 0 && proxy == args[0]);
+            if (n.equals("toString")) return "IjkListener";
+            return null;
+          }
+        });
+  }
+
+  private void ijkOpt(int cat, String name, long v) {
+    try { call(ijkMp, "setOption", Integer.valueOf(cat), name, Long.valueOf(v)); } catch (Throwable t) { /* opcional */ }
+  }
+
+  private void ijkOptS(int cat, String name, String v) {
+    try { call(ijkMp, "setOption", Integer.valueOf(cat), name, v); } catch (Throwable t) { /* opcional */ }
+  }
+
+  private void startIjk() throws Exception {
+    ijkPrepared = false; ijkErr = false; ijkDone = false; ijkStartCalled = false;
+    ijkVw = 0; ijkVh = 0;
+    Class<?> c = Class.forName(IJK + "IjkMediaPlayer");
+    ijkMp = build(c);
+    /* categorías de ijkplayer: 1 = formato (FFmpeg), 4 = reproductor */
+    ijkOpt(4, "mediacodec", 0);              /* decodificación por software: es lo que abre todo */
+    ijkOpt(4, "framedrop", 1);
+    ijkOpt(4, "start-on-prepared", 0);
+    ijkOpt(4, "packet-buffering", 1);
+    ijkOpt(4, "opensles", 0);
+    ijkOptS(1, "user_agent", UA);
+    ijkOpt(1, "reconnect", 1);
+    ijkOpt(1, "timeout", 15000000L);
+    ijkOpt(1, "dns_cache_clear", 1);
+    call(ijkMp, "setOnPreparedListener", ijkListener("OnPreparedListener"));
+    call(ijkMp, "setOnErrorListener", ijkListener("OnErrorListener"));
+    call(ijkMp, "setOnCompletionListener", ijkListener("OnCompletionListener"));
+    call(ijkMp, "setDisplay", sv.getHolder());
+    call(ijkMp, "setDataSource", curUrl);
+    try { call(ijkMp, "setScreenOnWhilePlaying", Boolean.TRUE); } catch (Throwable t) { /* opcional */ }
+    call(ijkMp, "prepareAsync");
+  }
+
+  /* 0 cargando, 1 reproduciendo, 2 pausa, 3 terminó, 4 error */
+  private int ijkState() {
+    if (ijkMp == null) return 0;
+    if (ijkErr) return 4;
+    if (ijkDone) return started ? 3 : 4;
+    if (!ijkPrepared) return 0;
+    if (!ijkStartCalled) {
+      ijkStartCalled = true;
+      try { call(ijkMp, "start"); } catch (Throwable t) { return 4; }
+    }
+    try {
+      return Boolean.TRUE.equals(call(ijkMp, "isPlaying")) ? 1 : 2;
+    } catch (Throwable t) {
+      return 1;
+    }
+  }
+
+  private void releaseIjk() {
+    final Object mp = ijkMp;
+    ijkMp = null;
+    if (mp == null) return;
+    new Thread(new Runnable() {
+      @Override public void run() {
+        try { call(mp, "stop"); } catch (Throwable t) { /* ignorar */ }
+        try { call(mp, "release"); } catch (Throwable t) { /* ignorar */ }
+      }
+    }).start();
+  }
+
+  /* IJK dibuja el video estirado a toda la superficie: hay que ajustar el tamaño de la superficie */
+  private void ijkFitIfNeeded() {
+    try {
+      int w = ((Number) call(ijkMp, "getVideoWidth")).intValue();
+      int hh = ((Number) call(ijkMp, "getVideoHeight")).intValue();
+      if (w > 0 && hh > 0 && (w != ijkVw || hh != ijkVh)) {
+        ijkVw = w;
+        ijkVh = hh;
+        applyIjkLayout();
+      }
+    } catch (Throwable t) { /* ignorar */ }
+  }
+
+  private void applyIjkLayout() {
+    if (sv == null || root == null) return;
+    int dw = root.getWidth(), dh = root.getHeight();
+    if (dw <= 0 || dh <= 0) return;
+    float r;
+    if (aspect == 1) r = 16f / 9f;
+    else if (aspect == 2) r = 4f / 3f;
+    else if (aspect == 3) r = (float) dw / (float) dh;
+    else {
+      if (ijkVw <= 0 || ijkVh <= 0) return;
+      r = (float) ijkVw / (float) ijkVh;
+      try {
+        int sn = ((Number) call(ijkMp, "getVideoSarNum")).intValue();
+        int sd = ((Number) call(ijkMp, "getVideoSarDen")).intValue();
+        if (sn > 0 && sd > 0) r = r * sn / sd;
+      } catch (Throwable t) { /* sin SAR */ }
+    }
+    int w = dw;
+    int hh = Math.round(dw / r);
+    if (hh > dh) { hh = dh; w = Math.round(dh * r); }
+    sv.setLayoutParams(new FrameLayout.LayoutParams(w, hh, Gravity.CENTER));
+  }
+
+  private void ijkCycleTrack(boolean audio) {
+    if (!audio) { say("Subtítulos: usa VLC en Opciones"); return; }
+    try {
+      Object[] arr = (Object[]) call(ijkMp, "getTrackInfo");
+      ArrayList<Integer> idx = new ArrayList<>();
+      for (int i = 0; arr != null && i < arr.length; i++) {
+        if (arr[i] != null && ((Number) call(arr[i], "getTrackType")).intValue() == 2) idx.add(Integer.valueOf(i));
+      }
+      if (idx.size() < 2) { say("No hay otra pista de audio"); return; }
+      int cur = -1;
+      try { cur = ((Number) call(ijkMp, "getSelectedTrack", Integer.valueOf(2))).intValue(); } catch (Throwable t) { /* ignorar */ }
+      int pos = idx.indexOf(Integer.valueOf(cur));
+      int next = idx.get((pos + 1) % idx.size()).intValue();
+      call(ijkMp, "selectTrack", Integer.valueOf(next));
+      say("Audio: pista " + (((pos + 1) % idx.size()) + 1) + " de " + idx.size());
+    } catch (Throwable t) { say("No se pudo cambiar el audio"); }
+  }
+
   /* ===================== Sondeo de estado ===================== */
   private final Runnable tick = new Runnable() {
     @Override public void run() {
@@ -3186,12 +3334,15 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
       if (now - t0 > TIMEOUT_MS) failAttempt("no se pudo iniciar");
       return;
     }
-    int st = isVlc() ? vlcState() : mpvState();
+    int st = isVlc() ? vlcState() : isIjk() ? ijkState() : mpvState();
     if (st == 1 || st == 2) {
       if (!started) {
         started = true;
         tStatus.setText("");
         tStatus.setVisibility(View.GONE);
+        if (isIjk() && !isLive && startPos > 10000) {
+          try { call(ijkMp, "seekTo", Long.valueOf(startPos)); } catch (Throwable t) { /* opcional */ }
+        }
         if (isVlc() && !isLive && startPos > 10000) {
           try { call(vlcMp, "setTime", Long.valueOf(startPos)); } catch (Throwable t) { /* opcional */ }
         }
@@ -3217,7 +3368,11 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   private void updateBar() {
     long pos = 0, len = 0;
     try {
-      if (isVlc()) {
+      if (isIjk()) {
+        pos = ((Number) call(ijkMp, "getCurrentPosition")).longValue();
+        len = ((Number) call(ijkMp, "getDuration")).longValue();
+        ijkFitIfNeeded();
+      } else if (isVlc()) {
         pos = ((Number) call(vlcMp, "getTime")).longValue();
         len = ((Number) call(vlcMp, "getLength")).longValue();
       } else {
@@ -3239,6 +3394,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   /* ===================== Control remoto ===================== */
   private boolean paused() {
     try {
+      if (isIjk()) return !Boolean.TRUE.equals(call(ijkMp, "isPlaying"));
       if (isVlc()) return !Boolean.TRUE.equals(call(vlcMp, "isPlaying"));
       return Boolean.TRUE.equals(mpvB("pause"));
     } catch (Throwable t) { return false; }
@@ -3246,7 +3402,9 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
 
   private void togglePause() {
     try {
-      if (isVlc()) {
+      if (isIjk()) {
+        if (paused()) call(ijkMp, "start"); else call(ijkMp, "pause");
+      } else if (isVlc()) {
         if (paused()) call(vlcMp, "play"); else call(vlcMp, "pause");
       } else {
         mpvCmd("cycle", "pause");
@@ -3257,7 +3415,10 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   private void seekBy(int sec) {
     if (isLive) return;
     try {
-      if (isVlc()) {
+      if (isIjk()) {
+        long cur = ((Number) call(ijkMp, "getCurrentPosition")).longValue();
+        call(ijkMp, "seekTo", Long.valueOf(Math.max(0, cur + sec * 1000L)));
+      } else if (isVlc()) {
         long cur = ((Number) call(vlcMp, "getTime")).longValue();
         call(vlcMp, "setTime", Long.valueOf(Math.max(0, cur + sec * 1000L)));
       } else {
@@ -3270,7 +3431,9 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   private void cycleAspect() {
     aspect = (aspect + 1) % ASP.length;
     try {
-      if (isVlc()) {
+      if (isIjk()) {
+        applyIjkLayout();
+      } else if (isVlc()) {
         String v = null;
         if (aspect == 1) v = "16:9";
         else if (aspect == 2) v = "4:3";
@@ -3288,6 +3451,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   private void cycleTrack(boolean audio) {
     if (!started) return;
     if (isVlc()) { vlcCycleTrack(audio); return; }
+    if (isIjk()) { ijkCycleTrack(audio); return; }
     try {
       mpvCmd("cycle", audio ? "audio" : "sub");
       say(audio ? "Audio: siguiente pista" : "Subtítulos: siguiente opción");
@@ -3343,6 +3507,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   /* ===================== Cierre ===================== */
   private void releaseEngines() {
     try { releaseVlc(); } catch (Throwable t) { /* ignorar */ }
+    try { releaseIjk(); } catch (Throwable t) { /* ignorar */ }
     try { releaseMpv(); } catch (Throwable t) { /* ignorar */ }
   }
 
@@ -3350,7 +3515,8 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   protected void onPause() {
     try {
       if (started) {
-        if (isVlc()) { if (!paused()) call(vlcMp, "pause"); }
+        if (isIjk()) { if (!paused()) call(ijkMp, "pause"); }
+        else if (isVlc()) { if (!paused()) call(vlcMp, "pause"); }
         else if (!paused()) mpvCmd("cycle", "pause");
       }
     } catch (Throwable t) { /* ignorar */ }
@@ -3668,7 +3834,7 @@ print('landscape ok' if 'sensorLandscape' in s2 else 'landscape NO aplicado')
 LANDPY
 sed -i 's#</application>#    <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />\n    </application>#' $MAN
 sed -i 's#</application>#    <activity android:name=".AltPlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />\n    </application>#' $MAN
-sed -i '/^dependencies {/a\    implementation "androidx.media3:media3-exoplayer:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-hls:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-dash:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-smoothstreaming:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-rtsp:1.9.0"\n    implementation "androidx.media3:media3-ui:1.9.0"\n    implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1"\n    implementation "org.videolan.android:libvlc-all:3.7.6"\n    implementation "dev.jdtech.mpv:libmpv:1.0.0"\n    implementation "androidx.media3:media3-datasource-okhttp:1.9.0"\n    implementation "com.squareup.okhttp3:okhttp:4.12.0"\n    implementation "com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0"' android/app/build.gradle
+sed -i '/^dependencies {/a\    implementation "androidx.media3:media3-exoplayer:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-hls:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-dash:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-smoothstreaming:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-rtsp:1.9.0"\n    implementation "androidx.media3:media3-ui:1.9.0"\n    implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1"\n    implementation "org.videolan.android:libvlc-all:3.7.6"\n    implementation "dev.jdtech.mpv:libmpv:1.0.0"\n    implementation "tv.danmaku.ijk.media:ijkplayer-java:0.8.8"\n    implementation "tv.danmaku.ijk.media:ijkplayer-armv7a:0.8.8"\n    implementation "tv.danmaku.ijk.media:ijkplayer-arm64:0.8.8"\n    implementation "androidx.media3:media3-datasource-okhttp:1.9.0"\n    implementation "com.squareup.okhttp3:okhttp:4.12.0"\n    implementation "com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0"' android/app/build.gradle
 
 # Compatibilidad celular Android + Google TV / TV box (touch y leanback opcionales)
 python3 - "$MAN" <<'TVPY'
