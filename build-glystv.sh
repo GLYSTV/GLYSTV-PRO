@@ -2065,9 +2065,9 @@ public class PlayerActivity extends Activity {
     it.add("Temporizador para dormir");
     it.add("Salto: " + (skipMs / 1000) + " s");
     it.add("Buffer: " + BUF_NAMES[bufferProfile()]);
+    it.add("Reproducir con IJK");
     it.add("Reproducir con VLC");
     it.add("Reproducir con MPV");
-    it.add("Reproducir con IJK");
     new SideMenu(this)
         .setTitle("Opciones")
         .setItems(it.toArray(new String[0]), (d, w) -> {
@@ -2078,9 +2078,9 @@ public class PlayerActivity extends Activity {
           else if (w == 4) pickSleep();
           else if (w == 5) pickSkip();
           else if (w == 6) pickBuffer();
-          else if (w == 7) launchAlt("vlc");
-          else if (w == 8) launchAlt("mpv");
-          else if (w == 9) launchAlt("ijk");
+          else if (w == 7) launchAlt("ijk");
+          else if (w == 8) launchAlt("vlc");
+          else if (w == 9) launchAlt("mpv");
         }).show();
   }
 
@@ -3834,7 +3834,7 @@ print('landscape ok' if 'sensorLandscape' in s2 else 'landscape NO aplicado')
 LANDPY
 sed -i 's#</application>#    <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />\n    </application>#' $MAN
 sed -i 's#</application>#    <activity android:name=".AltPlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />\n    </application>#' $MAN
-sed -i '/^dependencies {/a\    implementation "androidx.media3:media3-exoplayer:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-hls:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-dash:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-smoothstreaming:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-rtsp:1.9.0"\n    implementation "androidx.media3:media3-ui:1.9.0"\n    implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1"\n    implementation "org.videolan.android:libvlc-all:3.7.6"\n    implementation "dev.jdtech.mpv:libmpv:1.0.0"\n    implementation "tv.danmaku.ijk.media:ijkplayer-java:0.8.8"\n    implementation "tv.danmaku.ijk.media:ijkplayer-armv7a:0.8.8"\n    implementation "tv.danmaku.ijk.media:ijkplayer-arm64:0.8.8"\n    implementation "androidx.media3:media3-datasource-okhttp:1.9.0"\n    implementation "com.squareup.okhttp3:okhttp:4.12.0"\n    implementation "com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0"' android/app/build.gradle
+sed -i '/^dependencies {/a\    implementation "androidx.media3:media3-exoplayer:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-hls:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-dash:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-smoothstreaming:1.9.0"\n    implementation "androidx.media3:media3-exoplayer-rtsp:1.9.0"\n    implementation "androidx.media3:media3-ui:1.9.0"\n    implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1"\n    implementation "org.videolan.android:libvlc-all:3.7.6"\n    implementation "dev.jdtech.mpv:libmpv:1.0.0"\n    implementation "io.github.carguo:gsyijkjava:1.0.0"\n    implementation "io.github.carguo:gsyvideoplayer-ex_so:14.1.0"\n    implementation "androidx.media3:media3-datasource-okhttp:1.9.0"\n    implementation "com.squareup.okhttp3:okhttp:4.12.0"\n    implementation "com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0"' android/app/build.gradle
 
 # Compatibilidad celular Android + Google TV / TV box (touch y leanback opcionales)
 python3 - "$MAN" <<'TVPY'
@@ -4033,6 +4033,7 @@ if [ "$MISSING" -ne 0 ]; then
 fi
 echo "===== Tamaño de las librerías nativas dentro de la APK (MB) ====="
 grep -E "lib/.*\.so" /tmp/apk_lista.txt | awk '{printf "%6.1f  %s\n", $1/1048576, $4}' | sort -rn | head -15
+grep -q -E "libijkplayer\.so" /tmp/apk_lista.txt && echo "IJK (libijkplayer.so) incluido en la APK" || echo "AVISO: IJK (libijkplayer.so) NO está en la APK; la app seguirá con ExoPlayer, VLC y MPV"
 echo "VERIFICADO: ExoPlayer + VLC + MPV incluidos en la APK ($(du -h "$APK" | cut -f1))"
 grep -E "lib/.*/(libvlc|libmpv|libffmpegJNI)\.so" /tmp/apk_lista.txt || true
 
