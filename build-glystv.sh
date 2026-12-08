@@ -346,6 +346,18 @@ final class NetKit {
     return new OkHttpDataSource.Factory(c).setUserAgent(userAgent);
   }
 
+  /* Alta resolución: sin tope de tamaño de vídeo ni de ventana y prefiriendo la variante de más calidad */
+  static void maxQuality(androidx.media3.exoplayer.ExoPlayer p) {
+    try {
+      p.setTrackSelectionParameters(p.getTrackSelectionParameters().buildUpon()
+          .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
+          .setMaxVideoBitrate(Integer.MAX_VALUE)
+          .setViewportSize(Integer.MAX_VALUE, Integer.MAX_VALUE, true)
+          .setForceHighestSupportedBitrate(true)
+          .build());
+    } catch (Throwable t) { /* opcional */ }
+  }
+
   /* Solo resuelve el nombre del servidor (no abre el canal, para no gastar conexiones del proveedor) */
   static void warm(final String url) {
     if (url == null) return;
@@ -625,6 +637,7 @@ public class NativePlayerPlugin extends Plugin {
         .setLoadControl(pvLc)
         .setMediaSourceFactory(new DefaultMediaSourceFactory(getActivity()).setDataSourceFactory(http))
         .build();
+    NetKit.maxQuality(player);
     player.addListener(new Player.Listener() {
       @Override
       public void onPlayerError(PlaybackException e) {
@@ -813,7 +826,7 @@ public class NativePlayerPlugin extends Plugin {
   private String preferFormat(String u) {
     try {
       String h = android.net.Uri.parse(u).getHost();
-      String pref = h == null ? "" : getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).getString("fmt_" + h, "");
+      String pref = h == null ? "" : getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).getString("fmt2_" + h, "");
       String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
       if (!pref.isEmpty() && (x.equals("m3u8") || x.equals("ts")) && !x.equals(pref)) {
         String alt = altUrl(u);
@@ -829,7 +842,7 @@ public class NativePlayerPlugin extends Plugin {
       String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
       String h = android.net.Uri.parse(u).getHost();
       if (h != null && (x.equals("m3u8") || x.equals("ts")))
-        getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).edit().putString("fmt_" + h, x).apply();
+        getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).edit().putString("fmt2_" + h, x).apply();
     } catch (Exception ex) { /* opcional */ }
   }
 
@@ -1414,6 +1427,7 @@ public class PlayerActivity extends Activity {
         .build();
 
     pv.setPlayer(player);
+    NetKit.maxQuality(player);
 
     /* Recuerda el idioma de audio y subtítulos elegido la última vez */
     try {
@@ -2276,14 +2290,14 @@ public class PlayerActivity extends Activity {
       String x = extOf(url).toLowerCase(java.util.Locale.ROOT);
       String h = android.net.Uri.parse(url).getHost();
       if (h != null && (x.equals("m3u8") || x.equals("ts")))
-        getSharedPreferences("glystv_prefs", MODE_PRIVATE).edit().putString("fmt_" + h, x).apply();
+        getSharedPreferences("glystv_prefs", MODE_PRIVATE).edit().putString("fmt2_" + h, x).apply();
     } catch (Exception ex) { /* opcional */ }
   }
 
   private String preferFormat(String u) {
     try {
       String h = android.net.Uri.parse(u).getHost();
-      String pref = h == null ? "" : getSharedPreferences("glystv_prefs", MODE_PRIVATE).getString("fmt_" + h, "");
+      String pref = h == null ? "" : getSharedPreferences("glystv_prefs", MODE_PRIVATE).getString("fmt2_" + h, "");
       String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
       if (!pref.isEmpty() && (x.equals("m3u8") || x.equals("ts")) && !x.equals(pref)) {
         String alt = altUrl(u);

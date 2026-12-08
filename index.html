@@ -1070,6 +1070,7 @@ var __rows=[],__groups=[],__gi={};
 /* fmts va FUERA del map: antes estaba dentro y liveCacheSave(...) fallaba en silencio (ReferenceError), así que la caché de canales nunca se guardaba. */
 var fmts=allowed.length?allowed.filter(function(x){return x==='m3u8'||x==='ts'}):['m3u8','ts'];
 if(!fmts.length)fmts=['m3u8','ts'];
+fmts=fmtOrder(fmts);
 var __out=ls.map(function(c){
 var b=ss.s+'/live/'+encodeURIComponent(ss.u)+'/'+encodeURIComponent(ss.p)+'/'+c.stream_id;
 var direct=String(c.direct_source||'').trim();
@@ -1126,6 +1127,8 @@ var GLYSTV_SERVERS=[
 ];
 /* ===== v27: carrera de servidores + caché de canales (entrada instantánea) ===== */
 function lcHash(u,p){var h=5381,t=u+'|'+p;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
+/* Orden de formatos de canales en vivo: .ts primero (señal original, máxima resolución); .m3u8 queda de respaldo */
+function fmtOrder(a){var r=(a||[]).slice();r.sort(function(x,y){return (x==='ts'?0:1)-(y==='ts'?0:1)});return r}
 function liveCacheSave(sv_,u,p,fmts,groups,rows){
 try{localStorage.setItem('pro_lc',JSON.stringify({k:lcHash(u,p),s:sv_,t:Date.now(),f:fmts,g:groups,c:rows}))}
 catch(e){try{localStorage.removeItem('pro_lc')}catch(e2){}}
@@ -1138,7 +1141,7 @@ function liveCacheBuild(c,u,p){
 return c.c.map(function(r){
 var b=c.s+'/live/'+encodeURIComponent(u)+'/'+encodeURIComponent(p)+'/'+r[3],urls=[];
 if(r[4])urls.push(r[4]);
-c.f.forEach(function(e){var x=b+'.'+e;if(urls.indexOf(x)<0)urls.push(x)});
+fmtOrder(c.f).forEach(function(e){var x=b+'.'+e;if(urls.indexOf(x)<0)urls.push(x)});
 return{name:r[0],group:c.g[r[1]]||'Sin categoría',logo:r[2],url:urls[0],urls:urls,sid:r[3]}})
 }
 /* Sondea todos los servidores casi a la vez (escalonados) y devuelve el que autentica primero */
