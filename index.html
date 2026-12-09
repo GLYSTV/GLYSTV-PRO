@@ -1363,7 +1363,7 @@ if(S.cat!==c.id)return;S.items=ordEst(c,SC[k]);S.viewKey='';if(c.id==='__all')c.
 }catch(e){S.items=[];toast('Error cargando carpeta: '+((e&&e.message)||''))}
 renderBr()
 }
-function renderBr(){var a=document.activeElement,sel=null;$('bSea').classList.toggle('act',!!S.q);
+function renderBr(){var a=document.activeElement,sel=null;$('bSea').classList.toggle('act',!!S.q);try{seSync()}catch(x){}
 try{if(a&&a.closest){var c0=a.closest('#cc .cat'),l0=a.closest('#ls .ch');if(c0)sel='#cc [data-k="'+c0.dataset.k+'"]';else if(l0)sel='#ls [data-i="'+l0.dataset.i+'"]';else if(a.id==='more')sel='#more'}}catch(x){}
 renderBr0();if(sel){var e=document.querySelector(sel);if(e)try{e.focus({preventScroll:true})}catch(x){}}}
 function fsNorm(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
@@ -1432,9 +1432,15 @@ $('bBack').onclick=function(){history.back()};
 $('bFav').onclick=function(){var f=S.cats.filter(function(c){return c.id==='__fav'})[0];if(f)selCat(f)};
 var seI=$('se');seI.readOnly=true;
 function seOn(){seI.classList.add('on');seI.readOnly=false;seI._k=1;seI.blur();seI.focus();seI._k=0;try{seI.setSelectionRange(seI.value.length,seI.value.length)}catch(x){}}
+function seSync(){var e=document.getElementById('se');if(e&&e.classList.contains('on')&&!e.value&&document.activeElement!==e){e.classList.remove('on');e.readOnly=true}}
 seI.addEventListener('click',function(){if(seI.readOnly)seOn()});
-seI.addEventListener('keydown',function(e){var en=e.key=='Enter'||e.keyCode==13;if(seI.readOnly){if(en){e.preventDefault();seOn()}return}if(en||e.key=='Escape'){seI.blur()}});
-seI.addEventListener('blur',function(){if(!seI._k){seI.readOnly=true;seI.classList.remove('on');$('bSea').classList.toggle('act',!!seI.value);try{$('bSea').focus({preventScroll:true})}catch(x){}}});
+seI.addEventListener('keydown',function(e){var en=e.key=='Enter'||e.keyCode==13;if(seI.readOnly){if(en){e.preventDefault();seOn()}return}
+/* ABAJO: ir a la lista de resultados (como en ULTRA4K); Enter/Atrás: cerrar el teclado */
+if(e.key=='ArrowDown'||e.keyCode==40){var t=$('ls').querySelector('[data-i]');if(t){e.preventDefault();e.stopPropagation();seI._go=1;seI.blur();seI._go=0;try{t.focus()}catch(x){}}return}
+if(e.key=='Escape'){seI.blur();return}
+/* OK/Enter: oculta el teclado y deja el foco en el primer resultado de la búsqueda */
+if(en||e.keyCode==66||e.keyCode==23){e.preventDefault();seI._go=1;seI.blur();seI._go=0;setTimeout(function(){var t=$('ls').querySelector('[data-i]');try{(t||$('bSea')).focus({preventScroll:true})}catch(x){}},300)}},true);
+seI.addEventListener('blur',function(e){if(seI._k)return;seI.readOnly=true;if(!seI.value)seI.classList.remove('on');$('bSea').classList.toggle('act',!!seI.value);var rt=e.relatedTarget;if(seI._go||(rt&&$('ls').contains(rt)))return;try{$('bSea').focus({preventScroll:true})}catch(x){}});
 $('bSea').onclick=seOn;
 $('bEdit').onclick=function(){openHide(S.mode)};
 var spData=null,spSeries=null,spSeason='',spRange=0;
@@ -3539,6 +3545,10 @@ html body #home .hd #hLists{order:4!important;display:inline-flex!important}
 .lsrow{display:flex;gap:10px;margin-top:14px}.lsrow .btn{flex:1;border:0}
 .lsbox input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:14px;border-radius:12px;border:1px solid var(--s4);background:var(--s2);color:var(--t);font-size:17px}
 #m3uErr{min-height:20px;color:#ff8a8a;font-size:14px}
+
+/* ===== BUSCADOR integrado arriba de la lista (igual que ULTRA4K): ya no flota en el centro ===== */
+#mid #se.on{position:static!important;top:auto!important;left:auto!important;transform:none!important;z-index:auto!important;display:block!important;width:100%!important;height:40px!important;flex:0 0 auto!important;margin:0!important;padding:0 14px!important;font-size:15px!important;border-radius:12px!important;box-sizing:border-box!important;box-shadow:none!important;border:1px solid var(--b2)!important}
+#mid #se.on:focus{outline:3px solid #ffffff!important;outline-offset:0!important;border-color:var(--b2)!important;box-shadow:0 0 0 6px rgba(90,170,255,.45)!important}
 </style>
 <div id="lsModal" class="mod hide" role="dialog" aria-modal="true" aria-label="Mis listas" style="z-index:100000"><div class="lsbox"><h3>☰ Mis listas</h3><p>Guarda varias cuentas y cambia entre ellas sin borrar ninguna.</p><div id="lsList"></div><div class="lsrow"><button type="button" class="btn" id="lsAdd">＋ Agregar otra cuenta</button><button type="button" class="btn g" id="lsClose">Cerrar</button></div></div></div>
 <div id="m3uModal" class="mod hide" role="dialog" aria-modal="true" aria-label="Cargar lista M3U" style="z-index:100000"><div class="lsbox"><h3>Cargar lista M3U</h3><p>Pega la dirección de tu lista (.m3u).</p><input id="m3uName" placeholder="Nombre (opcional)" autocomplete="off" autocapitalize="off"><input id="m3uUrl" placeholder="http://servidor/lista.m3u" inputmode="url" autocomplete="off" autocapitalize="off"><div id="m3uErr"></div><div class="lsrow"><button type="button" class="btn" id="m3uGo">Cargar lista</button><button type="button" class="btn g" id="m3uCancel">Cancelar</button></div></div></div>
