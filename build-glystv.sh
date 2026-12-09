@@ -86,6 +86,8 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(RemoteSetupPlugin.class);
     registerPlugin(ApkUpdaterPlugin.class);
     super.onCreate(savedInstanceState);
+    /* Evita el protector de pantalla de Google TV (Ambient) mientras se ve un canal en la ventana principal */
+    getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     // GLYSTV-PRO: modo inmersivo en TODA la aplicación (no solo en el reproductor).
     applyImmersiveMode();
     try {
@@ -608,9 +610,35 @@ public class NativePlayerPlugin extends Plugin {
     return false;
   }
 
+  /* Al ir a segundo plano (Inicio, apagar pantalla, abrir otro reproductor) se cierra la conexión del canal y se libera el búfer;
+     al volver, la vista previa se reconecta sola. Antes solo se pausaba y la conexión seguía abierta (el proveedor la contaba). */
+  private boolean resumeNeeded = false;
+
   @Override
   protected void handleOnPause() {
-    if (player != null) player.pause();
+    if (player == null) return;
+    try {
+      if (holder != null && holder.getParent() != null && curUrl != null && !curUrl.isEmpty()) {
+        player.stop();
+        player.clearMediaItems();
+        resumeNeeded = true;
+        
+      } else {
+        player.pause();
+      }
+    } catch (Throwable t) { try { player.pause(); } catch (Throwable t2) { /* ignorar */ } }
+  }
+
+  @Override
+  protected void handleOnResume() {
+    if (!resumeNeeded) return;
+    resumeNeeded = false;
+    try {
+      if (player != null && holder != null && holder.getParent() != null) {
+        candI = 0;
+        playCand();
+      }
+    } catch (Throwable t) { /* ignorar */ }
   }
 
   @Override
@@ -631,6 +659,7 @@ public class NativePlayerPlugin extends Plugin {
     androidx.media3.exoplayer.DefaultLoadControl pvLc =
         new androidx.media3.exoplayer.DefaultLoadControl.Builder()
             .setBufferDurationsMs(1500, 12000, 250, 1000)
+            .setTargetBufferBytes(24 * 1024 * 1024)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build();
     player = new ExoPlayer.Builder(getActivity(), rf)
@@ -656,6 +685,8 @@ public class NativePlayerPlugin extends Plugin {
           }, 700);
           return;
         }
+        /* Canal en vivo cortado por el servidor o por la red: volver a conectar solo en vez de mostrar error */
+        if (reconnectLive()) return;
         JSObject o = new JSObject();
         o.put("message", describe(e));
         o.put("url", curUrl);
@@ -664,7 +695,8 @@ public class NativePlayerPlugin extends Plugin {
 
       @Override
       public void onPlaybackStateChanged(int st) {
-        if (st == Player.STATE_READY) rememberFormat(playingUrl);
+        if (st == Player.STATE_READY) { rememberFormat(playingUrl); liveRecon = 0; }
+        else if (st == Player.STATE_ENDED) reconnectLive();
       }
 
       @Override
@@ -779,7 +811,30 @@ public class NativePlayerPlugin extends Plugin {
     if (al != null && !al.equals(pf)) cand.add(al);
     cand.add(pf);
     candI = 0;
+    liveRecon = 0;
+    reconPending = false;
     playCand();
+  }
+
+  /* Reconexión automática de canales en vivo (hasta 60 intentos, espera de 1 a 5 s): reinicia la secuencia de formatos */
+  private int liveRecon = 0;
+  private boolean reconPending = false;
+
+  private boolean reconnectLive() {
+    if (player == null || curUrl == null || curUrl.isEmpty() || cand == null || cand.isEmpty()) return false;
+    if (curUrl.contains("/movie/") || curUrl.contains("/series/") || liveRecon >= 60) return false;
+    if (reconPending) return true;
+    liveRecon++;
+    reconPending = true;
+    final String cu = curUrl;
+    long wait = Math.min(1000L + liveRecon * 500L, 5000L);
+    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+      reconPending = false;
+      if (player == null || !cu.equals(curUrl) || resumeNeeded) return;
+      candI = 0;
+      playCand();
+    }, wait);
+    return true;
   }
 
   private void playCand() {
@@ -1414,6 +1469,7 @@ public class PlayerActivity extends Activity {
     androidx.media3.exoplayer.DefaultLoadControl lc =
         new androidx.media3.exoplayer.DefaultLoadControl.Builder()
             .setBufferDurationsMs(bd[0], bd[1], bd[2], bd[3])
+            .setTargetBufferBytes(bufferBytes(bufferProfile()))
             .setPrioritizeTimeOverSizeThresholds(true)
             .build();
 
@@ -1447,6 +1503,13 @@ public class PlayerActivity extends Activity {
       @Override
       public void onPlayerError(PlaybackException e) {
         String info = describe(e);
+        /* Canal en vivo que ya estaba reproduciendo y se cortó (red o servidor): reconectar antes de cambiar de formato o de reproductor */
+        {
+          boolean ioErr = e.errorCode >= 2000 && e.errorCode < 3000;
+          boolean behind = e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW;
+          boolean badHttp = e.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS;
+          if ((ioErr || behind) && (!badHttp || liveReconnects < 5) && reconnectLive()) return;
+        }
         status.removeCallbacks(clear);
         errLog += "\n- " + extOf(url) + ": " + (info.length() > 75 ? info.substring(0, 75) : info);
         /* Audio que este TV no puede decodificar (ej. MP3): sigue con vídeo, sin sonido */
@@ -1472,11 +1535,16 @@ public class PlayerActivity extends Activity {
 
       @Override
       public void onPlaybackStateChanged(int st) {
-        if (st == Player.STATE_ENDED && qIdx + 1 < qUrls.length) playNext();
+        if (st == Player.STATE_READY) liveReconnects = 0;
+        if (st == Player.STATE_ENDED) {
+          if (reconnectLive()) return;
+          if (qIdx + 1 < qUrls.length) playNext();
+        }
       }
 
       @Override
       public void onRenderedFirstFrame() {
+        liveStarted = true;
         rememberFormat();
         long sec10 = (android.os.SystemClock.elapsedRealtime() - t0) / 100;
         status.setText("Reproducción iniciada" + resumeNote);
@@ -2217,9 +2285,14 @@ public class PlayerActivity extends Activity {
   private static int[] bufferDurations(int profile) {
     switch (profile) {
       case 0:  return new int[]{2000, 20000, 250, 1000};     /* Ultra: arranque casi instantáneo y sigue llenando hasta 20 s */
-      case 2:  return new int[]{30000, 120000, 2500, 5000};  /* Estable: internet lenta o 4K/8K */
+      case 2:  return new int[]{20000, 60000, 2500, 5000};   /* Estable: internet lenta o 4K/8K (antes 30/120 s: demasiada memoria) */
       default: return new int[]{15000, 50000, 1000, 2500};   /* Normal: igual que antes */
     }
+  }
+
+  /* Tope de memoria del búfer según el perfil (evita que un 4K llene la memoria de la TV box) */
+  private static int bufferBytes(int profile) {
+    return (profile == 2 ? 48 : 32) * 1024 * 1024;
   }
 
   /* Se guarda y se aplica en la siguiente reproducción (el búfer se define al crear el reproductor) */
@@ -2251,7 +2324,35 @@ public class PlayerActivity extends Activity {
   protected void onStop() {
     if (sleepR != null) uiH.removeCallbacks(sleepR);
     epgSeq++;
+    bgStop();
     super.onStop();
+  }
+
+  /* Al salir de la app (Inicio, apagar pantalla) el canal en vivo se detiene y suelta la conexión; al volver se reconecta.
+     Antes seguía descargando en segundo plano. */
+  private boolean bgPaused = false;
+  private MediaItem bgItem = null;
+
+  private void bgStop() {
+    try {
+      if (player == null) return;
+      boolean live = url != null && url.contains("/live/");
+      try { live = live || player.isCurrentMediaItemLive(); } catch (Throwable t) { /* opcional */ }
+      if (live) { bgItem = player.getCurrentMediaItem(); player.stop(); } else { player.pause(); }
+      bgPaused = true;
+    } catch (Throwable t) { /* ignorar */ }
+  }
+
+  @Override
+  protected void onStart() {
+    super.onStart();
+    if (!bgPaused) return;
+    bgPaused = false;
+    try {
+      if (player == null) return;
+      if (bgItem != null) { player.setMediaItem(bgItem); bgItem = null; player.prepare(); }
+      player.play();
+    } catch (Throwable t) { /* ignorar */ }
   }
 
 
@@ -2497,7 +2598,33 @@ public class PlayerActivity extends Activity {
     }
   }
 
+  /* Reconexión automática de canales en vivo (hasta 40 intentos, espera de 1 a 5 s) */
+  private int liveReconnects = 0;
+  private boolean liveStarted = false;
+
+  private boolean reconnectLive() {
+    if (player == null || url == null || !liveStarted || liveReconnects >= 40) return false;
+    boolean live = url.contains("/live/");
+    try { live = live || player.isCurrentMediaItemLive(); } catch (Throwable t) { /* opcional */ }
+    if (!live) return false;
+    liveReconnects++;
+    final int sq = playSeq;
+    status.setText("Reconectando…");
+    long wait = Math.min(1000L + liveReconnects * 500L, 5000L);
+    status.postDelayed(() -> {
+      if (sq != playSeq || player == null || bgPaused) return;
+      try {
+        MediaItem mi = player.getCurrentMediaItem();
+        if (mi != null) player.setMediaItem(mi);
+        player.prepare();
+        player.play();
+      } catch (Throwable t) { /* ignorar */ }
+    }, wait);
+    return true;
+  }
+
   private void failNext(String info) {
+    liveStarted = false;
     if (qIdx + 1 < qUrls.length) {
       status.setText("El formato del canal no respondió. Probando automáticamente otra salida…");
       status.postDelayed(() -> {
@@ -3127,7 +3254,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
       mpvOpt("user-agent", UA);
       mpvOpt("cache", "yes");
       mpvOpt("cache-secs", "10");
-      mpvOpt("demuxer-max-bytes", "67108864");
+      mpvOpt("demuxer-max-bytes", "33554432");
       mpvOpt("network-timeout", "15");
       mpvOpt("cache-pause-initial", "no");
       mpvOpt("cache-pause-wait", "0.5");
