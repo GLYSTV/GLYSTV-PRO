@@ -2978,6 +2978,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   private boolean engineStarted = false, started = false, destroyed = false, finalFail = false;
   /* Vigilante de progreso (VLC / MPV / IJK) */
   private long lastPos = -1, lastMoveAt = 0, healthySince = 0;
+  private boolean userSeek = false;  /* esta versión no tiene barra táctil: nunca se arrastra */
   private int posMoves = 0, stallRetries = 0;
   private boolean isLive = false;
   private long t0 = 0;
