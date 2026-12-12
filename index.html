@@ -1180,11 +1180,19 @@ if($('app').style.display!=='flex'&&S.sess&&S.sess.u===ss.u){S.chs=prep(r.l);S.s
 }catch(e){
 /* Una actualización en segundo plano NUNCA borra la sesión guardada: un solo servidor que responda "incorrecto" (o una falla de red) no debe sacarte de tu cuenta. Solo "Salir" la borra. */
 }}
+/* Caché de listas M3U (IndexedDB): al reabrir la app la lista aparece al instante y se actualiza en segundo plano para la próxima vez */
+function m3Open(){return new Promise(function(res){try{var r=indexedDB.open('glystv_m3u',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('t')}catch(e){}};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
+async function m3Get(u){var db=await m3Open();if(!db)return null;return new Promise(function(res){try{var q=db.transaction('t').objectStore('t').get(u);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}}catch(e){res(null)}})}
+async function m3Put(u,x){try{var db=await m3Open();if(!db||!x)return;db.transaction('t','readwrite').objectStore('t').put({t:Date.now(),x:x},u)}catch(e){}}
+function m3Refresh(u){fetchTextTimeout(u,30000).then(function(x){try{if(parseM3U(x).length)m3Put(u,x)}catch(e){}}).catch(function(){})}
+async function m3Load(u,auto){
+if(auto){var c=await m3Get(u);if(c&&c.x&&Date.now()-c.t<7*864e5){try{var l=parseM3U(c.x);if(l&&l.length){m3Refresh(u);return l}}catch(e){}}}
+var x=await fetchTextTimeout(u);var l2=parseM3U(x);if(l2&&l2.length)m3Put(u,x);return l2}
 async function enter(ss,auto){
 msg(ss.m3u?'Conectando con la lista…':'Conectando automáticamente…');
 try{
 var l,active=ss,fromCache=false,candidates=null;
-if(ss.m3u){l=parseM3U(await fetchTextTimeout(ss.m3u));}
+if(ss.m3u){l=await m3Load(ss.m3u,auto);}
 else{
 candidates=GLYSTV_SERVERS.slice();
 if(ss.s){var preferred=norm(ss.s);candidates=[preferred].concat(candidates.filter(function(x){return x!==preferred}))}
@@ -1710,7 +1718,7 @@ setTimeout(function(){if(!ld('pro_last',0))sv('pro_last',Date.now())},3000);
 applyX();
 
 var reloadBusy=false;async function reload(){if(reloadBusy)return;reloadBusy=true;var keepCat=S.cat;toast('Actualizando contenido…');try{$('bRel').classList.add('spin')}catch(e){}
-try{var ss=S.sess,l=ss.m3u?parseM3U(await fetchTextTimeout(ss.m3u,30000)):await loadXtream(ss);S.chs=prep(l);if(!ld(featuredKey(),null))HCH=getFeatured();CC={};SC={};CN={};sv('pro_last',Date.now());toast('Contenido actualizado');
+try{var ss=S.sess,l=ss.m3u?await m3Load(ss.m3u,false):await loadXtream(ss);S.chs=prep(l);if(!ld(featuredKey(),null))HCH=getFeatured();CC={};SC={};CN={};sv('pro_last',Date.now());toast('Contenido actualizado');
 if(!$('br').classList.contains('hide'))openBr(S.mode,keepCat||null,1);else renderHome()}catch(e){toast((e&&e.message)?'Actualización: '+e.message:'No se pudo actualizar')}finally{reloadBusy=false;try{$('bRel').classList.remove('spin')}catch(e){}}}
 $('gRel').onclick=function(){$('st').classList.add('hide');reload()};
 
