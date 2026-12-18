@@ -3807,5 +3807,382 @@ html:not(.np) body #home #ybar{position:sticky;bottom:0;z-index:20;flex:none}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<style id="glystv-netflix">
+/* ===================================================================
+   GLYSTV-PRO · ESTILO NETFLIX  (capa final: se impone a los estilos anteriores)
+   Para quitarlo: borra este bloque <style id="glystv-netflix">.
+   =================================================================== */
+:root,html body{
+  --nf-red:#e50914;--nf-red2:#b20710;--nf-bg:#141414;--nf-card:#181818;--nf-gray:#2f2f2f;--nf-text:#ffffff;--nf-mut:#b3b3b3;
+  --s:#141414;--s2:#181818;--s3:#222222;--s4:#333333;
+  --b:#e50914;--b2:#f6121d;--m:#b3b3b3;--t:#ffffff;
+  --grad:linear-gradient(90deg,#e50914,#b20710);--cy:#ffffff;--vio:#e50914;--vio2:#ffffff;
+  --line:rgba(255,255,255,.14);--glass:rgba(255,255,255,.08);--mut:#b3b3b3;
+  --y1:#e50914;--y2:#f6121d;--yglow:rgba(229,9,20,.45);--ycard:#181818;--yline:rgba(255,255,255,.08);
+}
+html body,html body button,html body input,html body select,html body textarea{
+  font-family:"Netflix Sans","Helvetica Neue",Helvetica,Roboto,Arial,sans-serif!important}
+html body{background:#141414!important;color:#fff!important}
+html body *{scrollbar-width:thin;scrollbar-color:#4d4d4d transparent}
+html body ::-webkit-scrollbar{width:8px;height:8px}
+html body ::-webkit-scrollbar-thumb{background:#4d4d4d;border-radius:8px}
+
+/* ---------- Botones: rectangulares como Netflix ---------- */
+html body .btn,html body .dta button.p,html body .tvEnter,html body #lgIn{
+  background:var(--nf-red)!important;color:#fff!important;border:0!important;border-radius:4px!important;
+  font-weight:700!important;box-shadow:none!important;letter-spacing:.2px}
+html body .btn:hover,html body .btn:focus,html body .tvEnter:hover,html body .tvEnter:focus{background:#f6121d!important;outline:3px solid #fff!important;outline-offset:2px}
+html body .btn.g,html body .dta button:not(.p){background:rgba(109,109,110,.7)!important;color:#fff!important;border:0!important;border-radius:4px!important}
+html body .btn.g:hover,html body .btn.g:focus,html body .dta button:not(.p):hover,html body .dta button:not(.p):focus{background:rgba(109,109,110,.45)!important;outline:3px solid #fff!important;outline-offset:2px}
+html body .dta button.p{background:#fff!important;color:#000!important;font-size:17px!important}
+html body .dta button.p:hover,html body .dta button.p:focus{background:rgba(255,255,255,.8)!important;outline:3px solid #fff!important;outline-offset:2px}
+html body .dta button{border-radius:4px!important;min-height:46px!important}
+
+/* ---------- Chips y categorías: píldoras con borde, activa en blanco ---------- */
+html body .chip,html body .cat{
+  background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;
+  border-radius:999px!important;font-weight:600!important;box-shadow:none!important}
+html body .chip.on,html body .cat.on,html body .cat.allch.on{
+  background:#fff!important;color:#000!important;border-color:#fff!important;box-shadow:none!important}
+html body .cat.allch{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;margin-bottom:0!important}
+html body .cat.allch small,html body .cat small{color:inherit!important;opacity:.7!important}
+html body .cat.allch em,html body .cat em{background:transparent!important;opacity:.75!important}
+html body .cat:hover,html body .cat:focus,html body .chip:hover,html body .chip:focus{outline:3px solid #fff!important;outline-offset:2px}
+html body .cat.on:hover,html body .cat.on:focus{background:#fff!important}
+
+/* ---------- Iconos redondos de la cabecera: sin fondo ---------- */
+html body .ib,html body #app #br .brtop .ib,html body #app #home .hd .ib,html body #dt .ib{
+  background:transparent!important;border:0!important;color:#fff!important;border-radius:50%!important;box-shadow:none!important}
+html body .ib:hover,html body .ib:focus,html body #app #br .brtop .ib:hover,html body #app #br .brtop .ib:focus,
+html body #app #home .hd .ib:hover,html body #app #home .hd .ib:focus,html body #bSea.act{
+  background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none!important;outline:2px solid #fff!important;outline-offset:1px;transform:none!important}
+html body #dt .ib{background:rgba(20,20,20,.7)!important}
+
+/* ===================== INICIO ===================== */
+html body #app{background:#141414!important}
+html body #app #home:not(.hide){
+  display:flex!important;flex-direction:column!important;grid-template-columns:none!important;grid-template-rows:none!important;
+  background:#141414!important;height:100%;min-height:0;overflow:hidden}
+/* Cabecera: logo a la izquierda, iconos a la derecha, degradado negro */
+html body #app #home .hd{
+  order:0;flex:none;height:auto!important;min-height:58px;padding:10px 4% 4px!important;gap:6px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.95) 10%,rgba(20,20,20,0))!important;border:0!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;position:relative!important;z-index:20}
+html body #app #home .hd .logo{filter:none;text-shadow:none!important;letter-spacing:.5px}
+html body #app #home .hd .cl,html body #app #home .hd .cl::after{color:#e5e5e5!important}
+/* Pestañas de arriba (Inicio · TV en Vivo · Películas · Series ...) */
+html body #app #home #tiles{
+  order:1;flex:none;grid-column:auto!important;grid-row:auto!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:4px!important;
+  padding:2px 4% 8px!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;
+  background:linear-gradient(180deg,rgba(20,20,20,0),#141414)!important;border:0!important;scrollbar-width:none}
+html body #app #home #tiles::-webkit-scrollbar{display:none}
+html body #app #home #tiles .tile{
+  box-sizing:border-box!important;flex:none!important;display:inline-flex!important;align-items:center;justify-content:center;
+  position:relative!important;cursor:pointer;min-height:40px!important;height:auto!important;width:auto!important;min-width:0!important;line-height:1.2!important;
+  padding:8px 14px!important;margin:0!important;border:0!important;border-radius:999px!important;
+  background:transparent!important;background-image:none!important;box-shadow:none!important;color:#e5e5e5!important;white-space:nowrap;
+  font-size:16px;transform:none!important;transition:color .15s,background .15s}
+html body #app #home #tiles .tile .ti,html body #app #home #tiles .tile small,html body #app #home #tiles .tile br,html body #app #home #tiles .tile::after{display:none!important;content:none!important}
+html body #app #home #tiles .tile>div{display:block}
+html body #app #home #tiles .tile b{font-size:16px!important;font-weight:500!important;white-space:nowrap;color:inherit!important}
+html body #app #home #tiles .tile::before{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:2px;background:var(--nf-red);transform:scaleX(0);transition:transform .2s}
+html body #app #home #tiles .tile[data-h=home]{color:#fff!important}
+html body #app #home #tiles .tile[data-h=home] b{font-weight:800!important}
+html body #app #home #tiles .tile[data-h=home]::before{transform:scaleX(1)}
+html body #app #home #tiles .tile:hover,html body #app #home #tiles .tile:focus,html body #app #home #tiles .tile:focus-visible{
+  color:#fff!important;background:rgba(255,255,255,.12)!important;outline:2px solid #fff!important;outline-offset:0!important}
+html body #app #home #tiles .tile:hover::before{transform:scaleX(1)}
+
+/* Contenido: hero + filas */
+html body #app #home #hch{
+  order:2;flex:1 1 auto;min-height:0;grid-column:auto!important;grid-row:auto!important;
+  padding:0 0 28px!important;gap:6px!important;overflow-y:auto!important;background:#141414!important}
+html body #app #home #hch .home-hero.yhero{border-radius:0!important;border:0!important;box-shadow:none!important;margin:0 0 4px!important;width:100%}
+html body #app #home #hch .home-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;
+  background:linear-gradient(180deg,rgba(20,20,20,0),#141414);pointer-events:none;z-index:0}
+html body #app #home #hch .home-hero .yh-art,html body #app #home #hch .home-hero-art img{opacity:1!important;filter:none}
+html body #app #home #hch .home-hero .yh-btn,html body #app #home #hch .home-hero-copy i{
+  background:#fff!important;color:#000!important;border-radius:4px!important;padding:10px 26px!important;
+  font-size:clamp(15px,1.6vw,20px)!important;font-weight:700!important;box-shadow:none!important;position:relative;z-index:2}
+html body #app #home #hch .home-hero:focus-visible{outline:3px solid #fff!important;outline-offset:-3px}
+html body #app #home #hch .home-section{padding:0 4%;margin-top:6px}
+html body #app #home #hch .home-sec-head,html body #app #home #hch .featured-head{padding:0!important;margin:8px 0 2px;gap:10px}
+html body #app #home #hch .home-sec-head h3,html body #app #home #hch .featured-head h3{
+  font-size:clamp(17px,1.9vw,24px)!important;font-weight:700!important;color:#e5e5e5!important;letter-spacing:.1px;display:flex;align-items:center;gap:8px}
+html body #app #home #hch .featured-head h3 svg{display:none}
+html body #app #home #hch .home-sec-head button,html body #app #home #hch .featured-head .yall,html body #app #home #hch .yall{
+  background:transparent!important;border:0!important;color:#54b9c5!important;font-size:13px!important;font-weight:700;padding:4px 6px!important}
+html body #app #home #hch .yall:hover,html body #app #home #hch .yall:focus{color:#fff!important;outline:2px solid #fff;border-radius:3px}
+html body #app #home #hch .mg-btn{background:transparent!important;border:0!important;color:#b3b3b3!important}
+html body #app #home #hch .home-rail,html body #app #home #hch .featured-rail{gap:8px!important;padding:8px 2px 18px!important;scroll-snap-type:x proximity;scrollbar-width:none}
+html body #app #home #hch .home-rail::-webkit-scrollbar,html body #app #home #hch .featured-rail::-webkit-scrollbar{display:none}
+/* Pósters estilo Netflix */
+html body #app #home #hch .home-card{
+  flex:0 0 clamp(108px,14vw,210px)!important;width:clamp(108px,14vw,210px)!important;min-width:0!important;max-width:none!important;
+  background:transparent!important;border:0!important;border-radius:4px!important;box-shadow:none!important;overflow:visible!important;
+  transition:transform .2s ease,box-shadow .2s ease}
+html body #app #home #hch .home-poster{
+  height:auto!important;aspect-ratio:2/3;flex-basis:auto!important;border-radius:4px!important;background:#2a2a2a!important;overflow:hidden}
+html body #app #home #hch .home-card-name{font-size:12px!important;font-weight:600!important;color:#e5e5e5!important;padding:6px 2px 0!important;min-height:0!important}
+html body #app #home #hch .home-card-meta{font-size:10px!important;color:#808080!important;padding:0 2px 4px!important}
+html body #app #home #hch .home-card:hover,html body #app #home #hch .home-card:focus,html body #app #home #hch .home-card:focus-visible{
+  transform:scale(1.08)!important;z-index:5;outline:3px solid #fff!important;outline-offset:0!important;box-shadow:0 12px 28px rgba(0,0,0,.7)!important}
+html body #app #home #hch .home-progress i{background:var(--nf-red)!important}
+/* Canales destacados */
+html body #app #home #hch .featured-card{
+  flex:0 0 auto;background:#2a2a2a!important;border:0!important;border-radius:4px!important;color:#e5e5e5!important;min-height:56px;padding:8px 14px}
+html body #app #home #hch .featured-card svg{color:#b3b3b3!important}
+html body #app #home #hch .featured-card:hover,html body #app #home #hch .featured-card:focus{background:#3a3a3a!important;outline:3px solid #fff!important;transform:scale(1.04)}
+html body #app #home #hch .home-empty{color:#808080!important}
+html body #app #home #hch .home-skel .home-poster{background:linear-gradient(90deg,#222,#2c2c2c,#222)!important}
+html body #app #home #hch .rn-btn{background:rgba(20,20,20,.7)!important;color:#fff!important;border:0!important;border-radius:0!important}
+
+/* Barra inferior (4K · Radio · Mi Lista · Comparte la Fe) y pie */
+html body #app #home #ybar{
+  order:3;flex:none;grid-column:auto!important;grid-row:auto!important;display:flex!important;gap:8px!important;
+  padding:10px 4%!important;margin:0!important;overflow-x:auto;scrollbar-width:none;
+  background:#0d0d0d!important;border-top:1px solid rgba(255,255,255,.08)!important}
+html body #app #home #ybar::-webkit-scrollbar{display:none}
+html body #app #home #ybar button{
+  flex:none;background:#2a2a2a!important;border:0!important;border-radius:4px!important;color:#e5e5e5!important;
+  padding:10px 16px!important;font-weight:600!important;display:inline-flex;align-items:center;gap:8px;box-shadow:none!important}
+html body #app #home #ybar button svg{stroke:#e5e5e5!important;color:#e5e5e5!important}
+html body #app #home #ybar button .yq{background:var(--nf-red)!important;color:#fff!important;border-radius:3px!important;padding:1px 5px;font-style:normal;font-weight:800}
+html body #app #home #ybar button:hover,html body #app #home #ybar button:focus{background:#fff!important;color:#000!important;outline:3px solid #fff!important}
+html body #app #home #ybar button:hover svg,html body #app #home #ybar button:focus svg{stroke:#000!important}
+html body #app #home #gfoot{order:4;flex:none;grid-column:auto!important;grid-row:auto!important;background:#0d0d0d!important;border:0!important;color:#808080!important}
+html body #app #home #gfoot *{color:#808080!important;stroke:#808080!important}
+
+/* ===================== EXPLORAR (TV / Películas / Series / Música ...) ===================== */
+html body #app #br{background:#141414!important}
+html body #app #br .brtop{
+  padding:12px 4% 8px!important;gap:6px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.95),rgba(20,20,20,0))!important;border:0!important}
+html body #app #br .brtop>.t{font-size:clamp(18px,2vw,26px)!important;font-weight:800!important;color:#fff!important}
+html body #app #br .brtop .cl{color:#e5e5e5!important}
+html body #app #br .brtop .ib::after{content:none!important}
+html body #app #br .brb{background:transparent!important;padding:0 4% 12px!important;gap:12px!important}
+/* categorías = fila de píldoras arriba */
+html body #app #br #cc{
+  background:transparent!important;border-radius:0!important;padding:2px 0 8px!important;
+  display:flex!important;flex-direction:row!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  align-items:center;scrollbar-width:none}
+html body #app #br #cc::-webkit-scrollbar{display:none}
+html body #app #br #cc .cat{flex:none;width:auto!important;white-space:nowrap;padding:8px 16px!important;font-size:14px!important;display:inline-flex;gap:8px}
+html body #app #br #cc .cat small{position:static!important;font-size:11px!important}
+html body #app #br #mid{background:transparent!important}
+html body #app #br #ls{background:transparent!important;border-radius:0!important;padding:4px 0!important}
+html body #app #br #se{background:#2a2a2a!important;border:1px solid transparent!important;color:#fff!important;border-radius:4px!important}
+html body #app #br #se:focus{border-color:#fff!important;outline:0}
+html body #app #br #fastFilters select,html body select{background:#2a2a2a!important;color:#fff!important;border:1px solid #4d4d4d!important;border-radius:4px!important}
+@media(min-width:701px){
+  html body #app #br:not(.vm) .brb{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,38%)!important;grid-template-rows:auto minmax(0,1fr)!important;
+    grid-template-areas:"cc cc" "mid rt"!important}
+  html body #app #br.vm .brb{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;grid-template-areas:"cc" "mid"!important}
+  html body #app #br #cc{grid-area:cc!important;order:0!important}
+  html body #app #br #mid{grid-area:mid!important;order:0!important;min-height:0!important}
+  html body #app #br #rt{grid-area:rt!important;order:0!important;flex:none}
+}
+/* vista previa */
+html body #app #br #rt{background:transparent!important;border-radius:4px!important;padding:0!important}
+html body #app #br #pv{background:#000!important;border-radius:4px!important;overflow:hidden}
+/* lista de canales: filas oscuras */
+html body #app #br .ch{background:#1f1f1f!important;border:0!important;border-radius:4px!important;color:#e5e5e5!important;box-shadow:none!important}
+html body #app #br .ch.on,html body #app #br .ch:focus{background:#333!important;color:#fff!important;outline:3px solid #fff!important;outline-offset:-1px;box-shadow:inset 4px 0 0 var(--nf-red)!important}
+/* cuadrícula de películas/series = pósters */
+html body #app #br #ls.grid{background:transparent!important;grid-template-columns:repeat(auto-fill,minmax(clamp(110px,13vw,190px),1fr))!important;gap:14px 8px!important;padding:6px 2px!important}
+html body #app #br #ls.grid .ch{background:transparent!important;border-radius:4px!important;box-shadow:none!important;transition:transform .2s}
+html body #app #br #ls.grid .ch img,html body #app #br #ls.grid .ch .ph{border-radius:4px!important;background:#2a2a2a!important}
+html body #app #br #ls.grid .ch .nm{color:#e5e5e5!important;font-weight:600}
+html body #app #br #ls.grid .ch:hover,html body #app #br #ls.grid .ch:focus,html body #app #br #ls.grid .ch.on{
+  transform:scale(1.06)!important;z-index:3;outline:3px solid #fff!important;background:transparent!important;box-shadow:0 12px 28px rgba(0,0,0,.7)!important}
+html body #app #br #ls.grid .ch .fv{background:rgba(0,0,0,.65)!important}
+
+/* ===================== DETALLE ===================== */
+html body #dt{background:#141414!important}
+html body #dt .dth{border-radius:0!important;background:linear-gradient(180deg,#000,#141414)!important}
+html body #dt .dtw{background:transparent!important}
+html body #dtT{font-weight:800!important;letter-spacing:-.3px}
+html body #dt .dtl,html body .dtl{color:#e5e5e5!important;font-weight:700!important;font-size:18px}
+html body .rc .po{border-radius:4px!important;border:0!important;background:#2a2a2a!important}
+html body .rc:focus .po,html body .rc:hover .po{outline:3px solid #fff!important;transform:scale(1.05)}
+html body #dtEp>*{background:#1f1f1f!important;border:0!important;border-radius:4px!important}
+
+/* ===================== PERFILES (¿Quién está viendo?) ===================== */
+html body #pick{background:#141414!important;padding-top:12vh!important}
+html body #pick>p{font-size:clamp(26px,4.2vw,52px)!important;font-weight:500!important;color:#fff!important;margin:0 0 28px!important}
+html body #pick .logo{position:absolute;top:20px;left:4%;font-size:26px!important}
+html body .pf{display:flex!important;flex-wrap:wrap;justify-content:center;gap:clamp(14px,3vw,34px)!important;max-width:1000px!important}
+html body .pf button{
+  background:transparent!important;border:0!important;border-radius:4px!important;padding:0!important;width:clamp(96px,14vw,150px);
+  color:#808080!important;font-size:clamp(13px,1.4vw,20px);gap:12px!important;transition:color .15s}
+html body .pf .big{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:6px!important;font-size:clamp(34px,5vw,64px)!important;border:3px solid transparent;transition:border-color .15s,transform .15s}
+html body .pf button:hover,html body .pf button:focus{color:#fff!important;outline:0!important}
+html body .pf button:hover .big,html body .pf button:focus .big{border-color:#fff;transform:scale(1.04)}
+
+/* ===================== LOGIN ===================== */
+html body #login{background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.45) 60%,rgba(0,0,0,.85)),#000!important}
+html body #tvLogin .tvLogoText{color:var(--nf-red)!important;font-weight:900!important;letter-spacing:1px;text-shadow:none!important}
+html body #tvLogin .tvLogoText span{color:var(--nf-red)!important}
+html body #tvLogin .tvLogoMark{background:var(--nf-red)!important;color:#fff!important;border-radius:6px!important;box-shadow:none!important}
+html body #tvLogin .tvTagline{color:#b3b3b3!important}
+html body .tvLoginCard{
+  background:rgba(0,0,0,.78)!important;border:0!important;border-radius:6px!important;box-shadow:none!important;padding:clamp(22px,4vw,56px)!important}
+html body .tvLoginCard h1{font-size:clamp(26px,3vw,34px)!important;font-weight:700!important;color:#fff!important}
+html body .tvLoginCard label{color:#b3b3b3!important}
+html body #login input,html body #addDlg input{
+  background:#333!important;border:1px solid transparent!important;border-radius:4px!important;color:#fff!important;height:50px;padding:0 16px}
+html body #login input:focus,html body #addDlg input:focus{border-color:#fff!important;outline:0!important;background:#3d3d3d!important}
+html body .tvEnter{height:50px;width:100%;font-size:17px!important;margin-top:12px}
+html body .tvLink{background:transparent!important;border:0!important;color:#b3b3b3!important;text-decoration:underline}
+html body .tvLink:hover,html body .tvLink:focus{color:#fff!important;outline:2px solid #fff}
+html body .tvRemoteHint{color:#737373!important}
+html body .tvRemoteHint b{color:#737373!important}
+html body #addDlg .dlg{background:rgba(0,0,0,.78)!important;border:0!important;border-radius:6px!important}
+
+/* ===================== MODALES, AJUSTES, ACTUALIZADOR ===================== */
+html body .mod{background:rgba(0,0,0,.78)!important}
+html body .mod .mp,html body #featuredModal .featured-box,html body #seriesPicker{
+  background:#181818!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:8px!important;box-shadow:0 20px 60px rgba(0,0,0,.8)!important;color:#fff!important}
+html body .mod .mp h3,html body .mh h3{color:#fff!important;font-weight:800}
+html body .opt{border-color:rgba(255,255,255,.08)!important}
+html body .sg>*{background:#1f1f1f!important;border:0!important;border-radius:4px!important;color:#e5e5e5!important}
+html body .sg>*:hover,html body .sg>*:focus{background:#333!important;outline:3px solid #fff!important}
+html body .yu-check-button{background:var(--nf-red)!important;color:#fff!important;border:0!important;border-radius:4px!important}
+html body #seriesPicker .sp-season,html body #spSeasons>*{border-radius:4px!important}
+html body input[type=checkbox]{accent-color:#e50914}
+html body input[type=range]{accent-color:#e50914}
+
+/* ===================== REPRODUCTOR ===================== */
+html body #pvc .pbot input[type=range]{accent-color:#e50914}
+html body #pvc button{color:#fff}
+html body #pvc .ptop{background:linear-gradient(180deg,rgba(0,0,0,.85),transparent)!important}
+html body #pvc .pbot{background:linear-gradient(0deg,rgba(0,0,0,.9),transparent)!important}
+
+/* ===================== MÓVIL VERTICAL ===================== */
+@media(max-width:700px){
+  html body #app #home .hd{padding:8px 12px 2px!important}
+  html body #app #home #tiles{padding:2px 12px 6px!important}
+  html body #app #home #tiles .tile{padding:7px 12px!important}
+  html body #app #home #tiles .tile b{font-size:15px!important}
+  html body #app #home #hch .home-section{padding:0 12px}
+  html body #app #home #hch .home-hero{min-height:230px!important}
+  html body #app #home #hch .home-card{flex-basis:112px!important;width:112px!important}
+  html body #app #home #ybar{padding:8px 12px!important}
+  html body #app #br .brb{padding:0 12px 10px!important}
+  html body #app #br .brtop{padding:10px 12px 6px!important}
+}
+@media(min-width:1100px){
+  html body #app #home #tiles .tile,html body #app #home #tiles .tile b{font-size:19px!important}
+}
+@media(prefers-reduced-motion:reduce){html body *{transition:none!important;animation-duration:.01ms!important}}
+
+/* --- anular detalles del tema anterior (barra azul, píldoras, tarjetas redondas) --- */
+html body #app #home #hch .home-sec-head h3::before,html body #app #home #hch .featured-head h3::before{content:none!important;display:none!important}
+html body #app #home #hch .home-sec-head h3,html body #app #home #hch .featured-head h3{padding-left:0!important}
+html body #app #home #hch .yall{background:transparent!important;border:0!important;border-radius:3px!important;padding:4px 6px!important;color:#54b9c5!important;font-weight:700!important}
+html body #app #home #hch .yall:hover,html body #app #home #hch .yall:focus-visible{background:transparent!important;color:#fff!important;outline:2px solid #fff!important}
+html body #app #home #hch .home-sec-head,html body #app #home #hch .featured-head{margin:clamp(10px,1.4vw,18px) 0 2px!important}
+html body #app #home #hch .home-hero.yhero .yh-btn{background:#fff!important;color:#000!important;border:0!important;border-radius:4px!important;box-shadow:none!important;backdrop-filter:none;font-weight:700!important}
+html body #app #home #hch .home-card{border-radius:4px!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html body #app #home #hch .home-poster{border-radius:4px!important;box-shadow:none!important;background:#2a2a2a!important}
+html body #app #home #hch .home-card:hover .home-poster,html body #app #home #hch .home-card:focus-visible .home-poster{box-shadow:0 0 0 3px #fff,0 14px 30px rgba(0,0,0,.7)!important}
+html body #app #home #hch .home-card:hover,html body #app #home #hch .home-card:focus-visible{transform:scale(1.07)!important}
+html body #app #home #hch .home-card-name{padding:6px 2px 0!important;position:static!important;background:none!important;color:#e5e5e5!important;font-weight:600!important;font-size:clamp(11px,1vw,14px)!important;margin:0!important}
+html body #app #home #hch .home-card .home-progress{position:relative!important;display:block!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:-3px 0 0!important;height:3px!important;border-radius:0!important;background:#5a5a5a!important;z-index:2}
+html body #app #home #hch .home-progress i{background:var(--nf-red)!important}
+html body #app #home #hch .featured-card{border-radius:4px!important;background:#2a2a2a!important;border:0!important;box-shadow:none!important}
+html body #app #home #hch .featured-card>svg{background:transparent!important;padding:0!important;stroke:#b3b3b3!important}
+html body #app #home #hch .featured-card:hover,html body #app #home #hch .featured-card:focus-visible{background:#3a3a3a!important;border:0!important;box-shadow:none!important;outline:3px solid #fff!important;transform:scale(1.04)!important}
+html body #app #home #ybar button{border-radius:4px!important;background:#2a2a2a!important;border:0!important;color:#e5e5e5!important}
+html body #app #home #ybar button svg{stroke:#e5e5e5!important}
+html body #app #home #ybar button:hover,html body #app #home #ybar button:focus-visible{background:#fff!important;color:#000!important;outline:3px solid #fff!important}
+html body #app #home #ybar{background:#0d0d0d!important;border-top:1px solid rgba(255,255,255,.08)!important}
+html body #app #home #tiles .tile[data-h=live]{background:transparent!important;box-shadow:none!important;color:#e5e5e5!important}
+html body #app #home #tiles .tile[data-h=live] .ti,html body #app #home #tiles .tile[data-h=home] .ti{background:transparent!important}
+html body #app #home #tiles .tile[data-h=home],html body #app #home #tiles .tile[data-h=home]:hover,html body #app #home #tiles .tile[data-h=home]:focus-visible{background:transparent!important;box-shadow:none!important;color:#fff!important}
+html body #app #home #tiles .tile:hover,html body #app #home #tiles .tile:focus-visible{background:rgba(255,255,255,.12)!important;color:#fff!important}
+/* orden Netflix de las pestañas */
+html body #app #home #tiles .tile[data-h=home]{order:1}
+html body #app #home #tiles .tile[data-h=live]{order:2}
+html body #app #home #tiles .tile[data-h=vod]{order:3}
+html body #app #home #tiles .tile[data-h=series]{order:4}
+html body #app #home #tiles .tile[data-h=music]{order:5}
+html body #app #home #tiles .tile[data-h=radio]{order:6}
+html body #app #home #tiles .tile[data-h=fav]{order:7}
+html body #app #home #tiles .tile[data-h=resume]{order:8}
+html body #app #home #tiles .tile[data-h=pl]{order:9}
+html body #app #home #tiles .tile::before{content:""!important;display:block!important;position:absolute!important;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:#e50914!important;transform:scaleX(0);transition:transform .2s}
+html body #app #home #tiles .tile[data-h=home]::before,html body #app #home #tiles .tile:hover::before,html body #app #home #tiles .tile:focus-visible::before{transform:scaleX(1)}
+/* el contenido del inicio no se encoge: se desplaza */
+html body #app #home #hch{display:flex!important;flex-direction:column!important;height:auto!important}
+html body #app #home #hch>*{flex:none!important}
+html body #app #home{height:100%!important;max-height:100%!important}
+/* En pantallas anchas (TV / PC / web) también se muestran las filas estilo Netflix */
+@media(min-width:701px){
+  html body #app #home #hch>*:not(.home-hero){display:flex!important;flex-direction:column!important;margin-left:0!important;margin-right:0!important;width:100%!important}
+  html body #app #home #ybar{display:flex!important;position:static!important;margin:0!important;order:3}
+  html body #app #home #gfoot{display:flex!important;order:4}
+  html body #app #home #hch .home-hero.yhero{flex:none!important;aspect-ratio:auto!important;height:clamp(190px,34vh,360px)!important;min-height:0!important;margin:0 0 6px!important}
+  html body #app #home:not(.hide){overflow:hidden!important;background:#141414!important}
+  html body #app #home #tiles .tile{display:inline-flex!important;flex-direction:row!important;min-height:40px!important;gap:0!important}
+}
+
+/* ===== v2: refuerzos de especificidad (los estilos anteriores usan #id) ===== */
+html body #app #br #cc .cat,html body #app #br #cc .cat.allch{
+  background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;
+  border-radius:999px!important;padding:0 16px!important;min-height:38px!important;height:auto!important;font-size:14px!important;font-weight:600!important;
+  display:inline-flex!important;align-items:center;gap:8px!important;box-shadow:none!important;width:auto!important;flex:none!important;white-space:nowrap}
+html body #app #br #cc .cat.on,html body #app #br #cc .cat.allch.on{background:#fff!important;color:#000!important;border-color:#fff!important}
+html body #app #br #cc .cat em{background:transparent!important;padding:0!important;opacity:.7!important}
+html body #app #br #cc .cat:hover,html body #app #br #cc .cat:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
+html body #app #br #cc{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body #app #br #rt,html body #app #br #pv{border:0!important;box-shadow:none!important;background:#000!important;border-radius:4px!important}
+html body #app #br #ls.grid .ch{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+html body #app #br #ls.grid .ch .nm{color:#e5e5e5!important}
+html body #app #br #ls:not(.grid) .ch{background:#1f1f1f!important;border:0!important}
+html body #app #br .brtop{background:linear-gradient(180deg,rgba(0,0,0,.95),rgba(20,20,20,0))!important;border:0!important;box-shadow:none!important}
+html body #app #br .brtop .ib{width:44px!important;height:44px!important;min-width:0!important}
+/* perfiles */
+html body #pick .pf button{background:transparent!important;border:0!important;border-radius:4px!important;box-shadow:none!important;padding:0!important;color:#808080!important}
+html body #pick .pf button:hover,html body #pick .pf button:focus,html body #pick .pf button:focus-visible{background:transparent!important;color:#fff!important;outline:0!important;box-shadow:none!important}
+html body #pick .pf button b{font-weight:500;color:inherit}
+html body #pick .pf .big{border-radius:6px!important}
+html body #pick .pf button:hover .big,html body #pick .pf button:focus .big{border-color:#fff!important}
+html body #pick .logo{background:none!important;-webkit-text-fill-color:var(--nf-red);color:#e50914!important;font-weight:900!important;letter-spacing:1px}
+/* login centrado, estilo Netflix, en todos los tamaños */
+html body #login #tvLogin{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:20px!important;
+  grid-template-columns:none!important;width:min(460px,94vw)!important;min-height:100vh;margin:0 auto!important;padding:5vh 0!important}
+html body #login .tvLoginBrand{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:12px!important;width:100%}
+html body #login .tvLoginBrand .tvLogoMark{width:48px!important;height:48px!important;font-size:26px!important;border-radius:8px!important}
+html body #login .tvLoginBrand .tvLogoText{font-size:clamp(26px,6vw,36px)!important;letter-spacing:-.5px!important}
+html body #login .tvLoginBrand .tvTagline{font-size:13px!important;margin-top:2px!important}
+html body #login .tvLoginCard{width:100%!important}
+html body #login .tvLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+html body #login #tvLogin .tvLink{width:auto!important;min-height:0!important;padding:8px 12px!important;font-size:14px!important}
+html body #login{background:#000 radial-gradient(ellipse at 50% -10%,rgba(229,9,20,.28),transparent 60%)!important}
+html body #login .tvLoginBrand,html body #login .tvLoginBrand *{visibility:visible!important;opacity:1!important}
+html body #login #usr,html body #login #pwd,html body #login #addDlg input{
+  background:#333!important;border:1px solid transparent!important;border-radius:4px!important;min-height:50px!important;height:50px!important;
+  font-size:16px!important;color:#fff!important;padding:0 16px!important;box-shadow:none!important}
+html body #login #usr:focus,html body #login #pwd:focus,html body #login #usr.tv-focus,html body #login #pwd.tv-focus{
+  background:#3d3d3d!important;border:1px solid #fff!important;box-shadow:none!important;outline:0!important}
+html body #login #usr::placeholder,html body #login #pwd::placeholder{color:#8c8c8c!important}
+html body #login #lgIn,html body #login .tvEnter{min-height:50px!important;height:50px!important;font-size:16px!important;border-radius:4px!important;background:#e50914!important;box-shadow:none!important;margin-top:16px!important}
+html body #login #eye,html body #login .tvPassword button{background:#333!important;border:0!important;border-radius:4px!important;height:50px!important;color:#b3b3b3!important}
+html body #login .tvLoginCard input:focus,html body #login .tvLoginCard button:focus{box-shadow:none!important}
+html body #login .tvLink,html body #login .tvLink:focus{box-shadow:none!important;border:0!important}
+html body #login .tvLoginBrand *{filter:none!important;text-shadow:none!important}
+html body .mod .btn,html body #st .btn,html body #po .btn,html body #par .btn,html body #hm .btn,html body #xo .btn,html body #seriesPicker button.p{background:#e50914!important;color:#fff!important;border:0!important;border-radius:4px!important;box-shadow:none!important}
+html body .mod .btn.g,html body #st .btn.g{background:rgba(109,109,110,.7)!important}
+html body .mod .chip.on,html body #po .chip.on{background:#fff!important;color:#000!important}
+html body #dt .dta button.p{background:#fff!important;color:#000!important}
+html body #dt .dtb{border:0!important;border-radius:6px!important;box-shadow:none!important}
+html body #dt .dtb .pl,html body #dt .dtb .pl i{box-shadow:none!important;filter:none!important}
+html body #dt .rc .po{box-shadow:none!important}
+</style>
 </body>
 </html>
