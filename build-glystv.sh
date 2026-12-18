@@ -4284,6 +4284,36 @@ open(p, 'w', encoding='utf-8').write(s)
 print('Repositorios Google + Maven Central configurados en app/build.gradle')
 REPOS
 
+# Espejo de Maven Central (Google) para todos los proyectos Y para el classpath del plugin de Android.
+# Si Maven Central responde 429 (Too Many Requests), Gradle usa el espejo. Se hace con un init script global.
+GH="${GRADLE_USER_HOME:-$HOME/.gradle}"
+mkdir -p "$GH/init.d"
+cat > "$GH/init.d/glystv-mirror.gradle" <<'INITGRADLE'
+// GLYSTV: espejo de Maven Central (Google Cloud) como primera opción; luego los repos normales del proyecto.
+allprojects {
+    buildscript {
+        repositories {
+            maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        }
+    }
+    repositories {
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    }
+}
+INITGRADLE
+echo "Espejo de Maven instalado en $GH/init.d/glystv-mirror.gradle"
+# Más reintentos y más paciencia ante errores de red/429 al descargar dependencias.
+cat >> android/gradle.properties <<'GPROPS'
+
+# GLYSTV: tolerancia a errores de red / 429
+systemProp.org.gradle.internal.http.connectionTimeout=120000
+systemProp.org.gradle.internal.http.socketTimeout=120000
+systemProp.org.gradle.internal.repository.max.retries=10
+systemProp.org.gradle.internal.repository.initial.backoff=2000
+org.gradle.caching=true
+org.gradle.parallel=false
+GPROPS
+
 cd android
 chmod +x gradlew
 # APK NO depurable: misma firma fija, pero sin acceso por adb (run-as) a servidor/usuario/contraseña guardados.
@@ -4327,7 +4357,20 @@ if [ -n "${BUILD_NUMBER:-}" ]; then
   sed -i -E "s/versionCode [0-9]+/versionCode ${BUILD_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"1.${BUILD_NUMBER}\"/" app/build.gradle
   grep -n "versionCode\|versionName" app/build.gradle
 fi
-if ./gradlew --refresh-dependencies assembleDebug --no-daemon 2>&1 | tee /tmp/gradle1.log; then
+# Sin --refresh-dependencies: forzaba volver a descargar TODO y provocaba el error 429 de Maven Central.
+GRADLE_OK=0
+for attempt in 1 2 3 4; do
+  echo "===== Gradle: intento $attempt de 4 ====="
+  if ./gradlew assembleDebug --no-daemon 2>&1 | tee /tmp/gradle1.log; then GRADLE_OK=1; break; fi
+  if [ "$attempt" -lt 4 ] && grep -q -E "Too Many Requests|status code 429|Read timed out|Connection reset|Could not (GET|HEAD)" /tmp/gradle1.log; then
+    WAIT=$((attempt * 60))
+    echo "Maven limitó las descargas (429/red). Reintentando solo Gradle en ${WAIT} s..."
+    sleep "$WAIT"
+  else
+    break
+  fi
+done
+if [ "$GRADLE_OK" = 1 ]; then
   echo "Compilación OK (ExoPlayer + VLC + MPV)"
 else
   echo "ERROR: la compilación falló. No se genera APK sin VLC/MPV."
