@@ -2779,7 +2779,7 @@ public class PlayerActivity extends Activity {
     if (!altLaunched && (info == null || !info.startsWith("HTTP 404"))) {
       altLaunched = true;
       status.setText("Probando con otro reproductor…");
-      if (launchAlt("ijk")) return;
+      if (launchAlt("vlc")) return;
     }
     /* Mensaje sencillo para el usuario; no mostrar códigos ni registros técnicos. */
     String det = "";
@@ -2978,7 +2978,11 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   private boolean engineStarted = false, started = false, destroyed = false, finalFail = false;
   /* Vigilante de progreso (VLC / MPV / IJK) */
   private long lastPos = -1, lastMoveAt = 0, healthySince = 0;
-  private boolean userSeek = false;  /* esta versión no tiene barra táctil: nunca se arrastra */
+  private boolean userSeek = false;  /* true mientras se arrastra la barra o hay un salto pendiente */
+  private int skipSec = 10;          /* salto de ◀ ▶ y doble toque (el mismo "Salto" que elige el usuario en ExoPlayer) */
+  private long seekTarget = -1;      /* destino acumulado de saltos rápidos (se aplica una sola vez) */
+  private long lastKeySeek = 0;
+  private android.view.GestureDetector gd;
   private int posMoves = 0, stallRetries = 0;
   private boolean isLive = false;
   private long t0 = 0;
@@ -3111,15 +3115,27 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     String t = getIntent().getStringExtra("title");
     title = t == null ? "" : t;
     startPos = getIntent().getLongExtra("pos", 0);
+    try {
+      int ms = getSharedPreferences("glystv_prefs", MODE_PRIVATE).getInt("skip", 10000);
+      skipSec = Math.max(5, Math.min(120, ms / 1000));
+    } catch (Throwable ex) { skipSec = 10; }
     String first = getIntent().getStringExtra("engine");
 
-    /* Orden de intentos: IJK (FFmpeg completo) -> VLC con hasta 2 enlaces -> MPV con el enlace original.
-       Si el usuario eligió VLC o MPV a mano, se respeta su elección (VLC -> MPV, o solo MPV). */
-    if (!"mpv".equals(first)) {
-      if (!"vlc".equals(first)) attempts.add(new String[]{"ijk", urls[0]});
+    /* Orden de intentos (decodificación por hardware primero, IJK por software al final):
+       - Normal / VLC:  VLC con hasta 2 enlaces -> MPV -> IJK
+       - MPV elegido a mano: solo MPV (se respeta la elección)
+       - IJK elegido a mano o recordado para este canal: IJK -> VLC -> MPV */
+    if ("ijk".equals(first)) {
+      attempts.add(new String[]{"ijk", urls[0]});
+      attempts.add(new String[]{"vlc", urls[0]});
+      attempts.add(new String[]{"mpv", urls[0]});
+    } else if ("mpv".equals(first)) {
+      attempts.add(new String[]{"mpv", urls[0]});
+    } else {
       for (int i = 0; i < urls.length && i < 2; i++) attempts.add(new String[]{"vlc", urls[i]});
+      attempts.add(new String[]{"mpv", urls[0]});
+      attempts.add(new String[]{"ijk", urls[0]});
     }
-    attempts.add(new String[]{"mpv", urls[0]});
 
     buildUi();
     h.postDelayed(tick, 500);
@@ -3158,17 +3174,97 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     View spacer = new View(this);
     ovl.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
 
-    bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-    bar.setMax(1000);
-    try { bar.getProgressDrawable().setColorFilter(ACCENT, PorterDuff.Mode.SRC_IN); } catch (Throwable t) { /* opcional */ }
-    ovl.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (6 * dn)));
+    /* Botones táctiles: atrasar / pausa-play / adelantar */
+    LinearLayout btns = new LinearLayout(this);
+    btns.setOrientation(LinearLayout.HORIZONTAL);
+    btns.setGravity(Gravity.CENTER);
+    String[] bl = {"⏪ " + skipSec + " s", "⏯", skipSec + " s ⏩"};
+    for (int bi = 0; bi < 3; bi++) {
+      final int which = bi;
+      TextView b = mkText(22, Color.WHITE);
+      b.setText(bl[bi]);
+      b.setGravity(Gravity.CENTER);
+      b.setBackgroundColor(Color.argb(150, 12, 10, 30));
+      b.setPadding((int) (22 * dn), (int) (10 * dn), (int) (22 * dn), (int) (10 * dn));
+      b.setClickable(true);
+      b.setFocusable(false);
+      b.setOnClickListener(v -> {
+        if (!started) return;
+        showOvl();
+        if (which == 0) seekBy(-skipSec);
+        else if (which == 1) togglePause();
+        else seekBy(skipSec);
+      });
+      LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+      blp.leftMargin = (int) (8 * dn);
+      blp.rightMargin = (int) (8 * dn);
+      btns.addView(b, blp);
+    }
+    ovl.addView(btns, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+    /* Barra de avance: se puede arrastrar con el dedo (películas y series) */
+    android.widget.SeekBar sb = new android.widget.SeekBar(this);
+    sb.setMax(1000);
+    sb.setFocusable(false);
+    try {
+      sb.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+      sb.setThumbTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+      sb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.DKGRAY));
+    } catch (Throwable t) { /* opcional */ }
+    sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+      @Override public void onProgressChanged(android.widget.SeekBar s, int p, boolean fromUser) {
+        if (!fromUser) return;
+        long len = durMs();
+        if (len > 0) tTime.setText(fmt(len * p / 1000) + " / " + fmt(len));
+      }
+      @Override public void onStartTrackingTouch(android.widget.SeekBar s) {
+        userSeek = true;
+        seekTarget = -1;
+        h.removeCallbacks(seekApply);
+        h.removeCallbacks(seekDone);
+        h.removeCallbacks(hideOvl);
+      }
+      @Override public void onStopTrackingTouch(android.widget.SeekBar s) {
+        long len = durMs();
+        if (len > 0 && started) {
+          seekTarget = Math.min(len - 1500, len * s.getProgress() / 1000);
+          applySeek();
+        } else {
+          userSeek = false;
+        }
+        showOvl();
+      }
+    });
+    bar = sb;
+    ovl.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (36 * dn)));
     tTime = mkText(15, Color.WHITE);
     ovl.addView(tTime, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     tHint = mkText(12, Color.LTGRAY);
-    tHint.setText("OK pausa · ◀ ▶ ±10 s · ▲ audio · ▼ subtítulos · MENÚ aspecto");
+    tHint.setText("OK pausa · ◀ ▶ ±" + skipSec + " s · ▲ audio · ▼ subtítulos · MENÚ aspecto · doble toque ±" + skipSec + " s");
     ovl.addView(tHint, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
     root.addView(ovl, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+    /* Gestos táctiles: un toque muestra/oculta los controles; doble toque a la izquierda atrasa, a la derecha adelanta, al centro pausa */
+    gd = new android.view.GestureDetector(this, new android.view.GestureDetector.SimpleOnGestureListener() {
+      @Override public boolean onDown(android.view.MotionEvent e) { return true; }
+      @Override public boolean onSingleTapConfirmed(android.view.MotionEvent e) {
+        if (!started || finalFail) return true;
+        if (ovl.getVisibility() == View.VISIBLE) { h.removeCallbacks(hideOvl); ovl.setVisibility(View.INVISIBLE); }
+        else showOvl();
+        return true;
+      }
+      @Override public boolean onDoubleTap(android.view.MotionEvent e) {
+        if (!started || finalFail) return true;
+        float w = Math.max(1f, root.getWidth());
+        showOvl();
+        if (e.getX() < w * 0.35f) seekBy(-skipSec);
+        else if (e.getX() > w * 0.65f) seekBy(skipSec);
+        else togglePause();
+        return true;
+      }
+    });
+    root.setOnTouchListener((v, ev) -> { gd.onTouchEvent(ev); return true; });
 
     tStatus = mkText(18, Color.WHITE);
     tStatus.setGravity(Gravity.CENTER);
@@ -3181,7 +3277,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   }
 
   private final Runnable hideOvl = new Runnable() {
-    @Override public void run() { if (ovl != null && started) ovl.setVisibility(View.INVISIBLE); }
+    @Override public void run() { if (ovl != null && started && !userSeek) ovl.setVisibility(View.INVISIBLE); }
   };
 
   private void showOvl() {
@@ -3213,7 +3309,12 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     curUrl = a[1];
     started = false;
     engineStarted = false;
-    isLive = !(curUrl.contains("/movie/") || curUrl.contains("/series/"));
+    /* Película/serie = ruta /movie/ o /series/, o un archivo de vídeo directo (mkv, mp4...). Si aun así la duración resulta larga, updateBar() lo corrige. */
+    String lu = curUrl.toLowerCase(java.util.Locale.ROOT);
+    int lq = lu.indexOf('?');
+    if (lq >= 0) lu = lu.substring(0, lq);
+    boolean vodFile = lu.matches(".*\\.(mkv|mp4|avi|mov|m4v|webm|flv|wmv|mpg|mpeg|3gp)$");
+    isLive = !(curUrl.contains("/movie/") || curUrl.contains("/series/") || vodFile);
     t0 = SystemClock.elapsedRealtime();
     lastPos = -1; lastMoveAt = t0; posMoves = 0;
     tEngine.setText(engLabel());
@@ -3686,6 +3787,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   }
 
   private void updateBar() {
+    if (userSeek || seekTarget >= 0) return;  /* mientras se arrastra o hay un salto pendiente, la barra la maneja el salto */
     long pos = 0, len = 0;
     try {
       if (isIjk()) {
@@ -3701,6 +3803,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
         len = d == null ? 0 : (long) (d * 1000);
       }
     } catch (Throwable t) { /* ignorar */ }
+    if (isLive && len > 60000) isLive = false;  /* tiene duración larga: es una película o serie aunque la URL no lo diga */
     if (len > 0) {
       bar.setVisibility(View.VISIBLE);
       bar.setProgress((int) Math.min(1000, pos * 1000 / len));
@@ -3732,20 +3835,71 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     } catch (Throwable t) { /* ignorar */ }
   }
 
-  private void seekBy(int sec) {
-    if (isLive) return;
+  /* ===================== Adelantar / atrasar (IJK, VLC y MPV) ===================== */
+  private long durMs() {
     try {
-      if (isIjk()) {
-        long cur = ((Number) call(ijkMp, "getCurrentPosition")).longValue();
-        call(ijkMp, "seekTo", Long.valueOf(Math.max(0, cur + sec * 1000L)));
-      } else if (isVlc()) {
-        long cur = ((Number) call(vlcMp, "getTime")).longValue();
-        call(vlcMp, "setTime", Long.valueOf(Math.max(0, cur + sec * 1000L)));
-      } else {
-        mpvCmd("seek", String.valueOf(sec), "relative");
-      }
-      say((sec > 0 ? "▶▶ +" : "◀◀ ") + sec + " s");
-    } catch (Throwable t) { /* ignorar */ }
+      if (isIjk()) return ((Number) call(ijkMp, "getDuration")).longValue();
+      if (isVlc()) return ((Number) call(vlcMp, "getLength")).longValue();
+      Double d = mpvD("duration");
+      return d == null ? 0 : (long) (d * 1000);
+    } catch (Throwable t) { return 0; }
+  }
+
+  private boolean canSeek() { return !isLive || durMs() > 60000; }
+
+  private final Runnable seekApply = new Runnable() { @Override public void run() { applySeek(); } };
+  private final Runnable seekDone = new Runnable() {
+    @Override public void run() {
+      userSeek = false;
+      lastMoveAt = SystemClock.elapsedRealtime();  /* el vigilante empieza a contar de nuevo después del salto */
+      posMoves = 0;
+    }
+  };
+
+  /* Los saltos rápidos se acumulan sobre el destino anterior y se aplican una sola vez:
+     VLC/IJK tardan en actualizar la posición y, si se leía de nuevo, varios toques seguidos saltaban al mismo punto. */
+  private void seekBy(int sec) {
+    if (!started || finalFail) return;
+    if (!canSeek()) { say("Este contenido no permite adelantar"); return; }
+    long len = durMs();
+    long base = seekTarget >= 0 ? seekTarget : curPos();
+    if (base < 0) base = 0;
+    long t = base + sec * 1000L;
+    if (t < 0) t = 0;
+    if (len > 0 && t > len - 1500) t = Math.max(0, len - 1500);
+    seekTarget = t;
+    userSeek = true;
+    h.removeCallbacks(seekDone);
+    h.removeCallbacks(seekApply);
+    if (len > 0) {
+      bar.setProgress((int) Math.min(1000, t * 1000 / len));
+      tTime.setText(fmt(t) + " / " + fmt(len));
+    }
+    say((sec > 0 ? "▶▶ +" : "◀◀ −") + Math.abs(sec) + " s");
+    h.postDelayed(seekApply, 450);
+  }
+
+  private void applySeek() {
+    h.removeCallbacks(seekApply);
+    long t = seekTarget;
+    seekTarget = -1;
+    if (t < 0) { userSeek = false; return; }
+    try {
+      if (isIjk()) call(ijkMp, "seekTo", Long.valueOf(t));
+      else if (isVlc()) call(vlcMp, "setTime", Long.valueOf(t));
+      else mpvCmd("seek", String.format(java.util.Locale.US, "%.3f", t / 1000.0), "absolute");
+    } catch (Throwable e) { say("No se pudo mover"); }
+    h.removeCallbacks(seekDone);
+    h.postDelayed(seekDone, 1500);
+  }
+
+  /* Mando: mantener ◀ o ▶ acelera el salto (x3 y x6) sin disparar un salto por cada repetición de tecla */
+  private void seekKey(int dir, int rep) {
+    long now = SystemClock.elapsedRealtime();
+    if (rep > 0 && now - lastKeySeek < 250) return;
+    lastKeySeek = now;
+    int mult = rep >= 20 ? 6 : rep >= 8 ? 3 : 1;
+    seekBy(dir * skipSec * mult);
   }
 
   private void cycleAspect() {
@@ -3800,11 +3954,11 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
             return true;
           case KeyEvent.KEYCODE_DPAD_LEFT:
           case KeyEvent.KEYCODE_MEDIA_REWIND:
-            seekBy(-10);
+            seekKey(-1, e.getRepeatCount());
             return true;
           case KeyEvent.KEYCODE_DPAD_RIGHT:
           case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
-            seekBy(10);
+            seekKey(1, e.getRepeatCount());
             return true;
           case KeyEvent.KEYCODE_DPAD_UP:
             if (e.getRepeatCount() == 0) cycleTrack(true);
