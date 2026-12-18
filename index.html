@@ -3517,7 +3517,9 @@ html body #home #tiles .tile[data-h][data-h]:focus,html body #home #tiles .tile[
 <script id="glystv-tv-remote-login">
 (function(){
   'use strict';
-  var ids=['srv','usr','pwd','lgIn'];
+  /* Orden del foco con el control: Usuario -> Contraseña -> INGRESAR -> botones de listas.
+     (Antes el script buscaba un campo "srv" oculto y el foco nunca llegaba a Usuario.) */
+  var ids=['usr','pwd','lgIn'];
   function visible(el){return !!el && el.getClientRects().length && getComputedStyle(el).visibility!=='hidden';}
   function focusAt(i){
     var el=document.getElementById(ids[i]);
@@ -3528,7 +3530,6 @@ html body #home #tiles .tile[data-h][data-h]:focus,html body #home #tiles .tile[
   function start(){
     var login=document.getElementById('login');
     if(!login)return;
-    // Do not start the QR pairing flow on TV.
     document.documentElement.classList.remove('pairmode');
     var qr=document.getElementById('qrbox'); if(qr)qr.style.display='none';
     var list=document.getElementById('plBox'); if(list)list.style.display='none';
@@ -3536,42 +3537,45 @@ html body #home #tiles .tile[data-h][data-h]:focus,html body #home #tiles .tile[
     var name=document.getElementById('plName'); if(name)name.value='GLYSTV';
     var srv=document.getElementById('srv');
     if(srv && srv.tagName==='SELECT' && !srv.value)srv.selectedIndex=0;
-    // Focus the first field after Android TV has painted the login screen.
     setTimeout(function(){focusAt(0);},350);
     setTimeout(function(){focusAt(0);},1100);
+    setTimeout(function(){var a=document.activeElement;if(!a||a===document.body)focusAt(0);},2500);
   }
   function indexOf(el){return ids.indexOf(el && el.id);}
+  var KC={37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',13:'Enter',23:'Enter',66:'Enter',9:'Tab',19:'ArrowUp',20:'ArrowDown',21:'ArrowLeft',22:'ArrowRight'};
+  function stop(e){e.preventDefault();e.stopImmediatePropagation();}
   document.addEventListener('keydown',function(e){
     var login=document.getElementById('login');
     if(!login || getComputedStyle(login).display==='none')return;
+    if(document.querySelector('.mod:not(.hide)'))return; /* ventana de listas / M3U abierta */
     var active=document.activeElement,idx=indexOf(active);
-    var k=e.key || '';
-    // Enter/OK on a text field brings up the TV keyboard; on the button submits.
-    if((k==='Tab') && idx>=0){
-      e.preventDefault(); focusAt(Math.min(idx+1,3)); return;
+    var k=(e.key && e.key!=='Unidentified')?e.key:(KC[e.keyCode]||'');
+    var dn=(k==='ArrowDown'||k==='Down'),up=(k==='ArrowUp'||k==='Up'),rt=(k==='ArrowRight'||k==='Right'),lf=(k==='ArrowLeft'||k==='Left');
+    var lks=['lkM3u','lkLists','lkBack'].map(function(i){return document.getElementById(i)}).filter(function(x){return x&&!x.classList.contains('hide')&&visible(x)});
+    var li=lks.indexOf(active);
+    if(li>=0){
+      if(dn){stop(e);if(li<lks.length-1)lks[li+1].focus();return}
+      if(up){stop(e);if(li>0)lks[li-1].focus();else focusAt(2);return}
+      if(rt){stop(e);focusAt(0);return}
+      if(k==='Enter'||k===' '){stop(e);active.click();return}
+      return;
     }
-    if((k==='ArrowDown'||k==='Down') && idx>=0 && active.tagName!=='SELECT'){
-      e.preventDefault();focusAt(Math.min(idx+1,3));return;
-    }
-    if((k==='ArrowUp'||k==='Up') && idx>=0 && active.tagName!=='SELECT'){
-      e.preventDefault();focusAt(Math.max(idx-1,0));return;
-    }
-    if((k==='Enter'||k===' ') && active && active.id==='lgIn'){
-      e.preventDefault();active.click();return;
-    }
-    // Recover focus if the TV remote leaves it on the page body.
-    if((k==='ArrowDown'||k==='Down'||k==='Enter') && idx<0){
-      e.preventDefault();focusAt(0);
+    if(idx===2 && lks.length && (dn||lf)){stop(e);lks[0].focus();return}
+    if(k==='Tab' && idx>=0){stop(e);focusAt(Math.min(idx+1,2));return}
+    if(dn && idx>=0 && active.tagName!=='SELECT'){stop(e);focusAt(Math.min(idx+1,2));return}
+    if(up && idx>=0 && active.tagName!=='SELECT'){stop(e);focusAt(Math.max(idx-1,0));return}
+    if((k==='Enter'||k===' ') && active && active.id==='lgIn'){stop(e);active.click();return}
+    /* si el foco quedó en la página (body), recuperarlo en Usuario */
+    if((dn||up||k==='Enter') && idx<0 && (!active || active===document.body || active===document.documentElement)){
+      stop(e);focusAt(0);
     }
   },true);
-  // Make fields reliably reachable with D-pad focus.
-  ['srv','usr','pwd','lgIn'].forEach(function(id){
+  ['usr','pwd','lgIn'].forEach(function(id){
     var el=document.getElementById(id);
     if(el){el.setAttribute('tabindex','0');el.addEventListener('focus',function(){el.classList.add('tv-focus')});el.addEventListener('blur',function(){el.classList.remove('tv-focus')});}
   });
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
   else start();
-  // If the original startup routine changes visibility, restore the direct login view.
   setTimeout(start,1500);
 })();
 </script>
