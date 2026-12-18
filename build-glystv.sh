@@ -932,7 +932,7 @@ public class NativePlayerPlugin extends Plugin {
   private String preferFormat(String u) {
     try {
       String h = android.net.Uri.parse(u).getHost();
-      String pref = h == null ? "" : getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).getString("fmt2_" + h, "");
+      String pref = h == null ? "" : getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).getString("fmt3_" + h, "");
       String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
       if (!pref.isEmpty() && (x.equals("m3u8") || x.equals("ts")) && !x.equals(pref)) {
         String alt = altUrl(u);
@@ -947,8 +947,8 @@ public class NativePlayerPlugin extends Plugin {
       if (u == null) return;
       String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
       String h = android.net.Uri.parse(u).getHost();
-      if (h != null && (x.equals("m3u8") || x.equals("ts")))
-        getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).edit().putString("fmt2_" + h, x).apply();
+      if (h != null && x.equals("ts"))
+        getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).edit().putString("fmt3_" + h, x).apply();
     } catch (Exception ex) { /* opcional */ }
   }
 
@@ -2450,15 +2450,15 @@ public class PlayerActivity extends Activity {
     try {
       String x = extOf(url).toLowerCase(java.util.Locale.ROOT);
       String h = android.net.Uri.parse(url).getHost();
-      if (h != null && (x.equals("m3u8") || x.equals("ts")))
-        getSharedPreferences("glystv_prefs", MODE_PRIVATE).edit().putString("fmt2_" + h, x).apply();
+      if (h != null && x.equals("ts"))
+        getSharedPreferences("glystv_prefs", MODE_PRIVATE).edit().putString("fmt3_" + h, x).apply();
     } catch (Exception ex) { /* opcional */ }
   }
 
   private String preferFormat(String u) {
     try {
       String h = android.net.Uri.parse(u).getHost();
-      String pref = h == null ? "" : getSharedPreferences("glystv_prefs", MODE_PRIVATE).getString("fmt2_" + h, "");
+      String pref = h == null ? "" : getSharedPreferences("glystv_prefs", MODE_PRIVATE).getString("fmt3_" + h, "");
       String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
       if (!pref.isEmpty() && (x.equals("m3u8") || x.equals("ts")) && !x.equals(pref)) {
         String alt = altUrl(u);

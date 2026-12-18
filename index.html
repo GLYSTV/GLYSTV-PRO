@@ -1567,7 +1567,7 @@ clearTimeout(startSrc.t);
 c._src=u;
 var isHls=/\.m3u8(\?|$)/i.test(u),useHls=isHls&&window.Hls&&Hls.isSupported();
 if(useHls){
-var instance=new Hls({lowLatencyMode:false,startFragPrefetch:true,maxBufferLength:20,maxMaxBufferLength:40,maxBufferSize:60*1000*1000,backBufferLength:10,maxBufferHole:0.5,nudgeOffset:0.1,nudgeMaxRetry:6,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,abrEwmaDefaultEstimate:6000000,abrBandWidthFactor:0.9,abrBandWidthUpFactor:0.75,manifestLoadingTimeOut:8000,manifestLoadingMaxRetry:2,fragLoadingTimeOut:12000,fragLoadingMaxRetry:3,fragLoadingRetryDelay:400,levelLoadingTimeOut:8000,levelLoadingMaxRetry:2,enableWorker:true,capLevelToPlayerSize:true});
+var instance=new Hls({lowLatencyMode:false,startFragPrefetch:true,maxBufferLength:20,maxMaxBufferLength:40,maxBufferSize:60*1000*1000,backBufferLength:10,maxBufferHole:0.5,nudgeOffset:0.1,nudgeMaxRetry:6,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,abrEwmaDefaultEstimate:20000000,abrBandWidthFactor:0.9,abrBandWidthUpFactor:0.75,manifestLoadingTimeOut:8000,manifestLoadingMaxRetry:2,fragLoadingTimeOut:12000,fragLoadingMaxRetry:3,fragLoadingRetryDelay:400,levelLoadingTimeOut:8000,levelLoadingMaxRetry:2,enableWorker:true,capLevelToPlayerSize:false});
 hls=instance;
 instance.on(Hls.Events.MANIFEST_PARSED,function(){if(S.cur!==c||seq!==playSeq||hls!==instance)return;fillQuality(instance);vid.play().catch(function(e){playErr(e,c)})});
 instance.on(Hls.Events.LEVEL_SWITCHED,function(){if(hls===instance&&S.cur===c)qualityInfo(instance)});
