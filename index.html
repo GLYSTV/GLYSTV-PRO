@@ -3705,9 +3705,13 @@ html body #br #ls:not(.grid) .ch .nm{font-size:clamp(13px,calc(var(--chH,32px) *
 /* Películas y Series: misma columna de carpetas y cuadrícula con títulos más legibles */
 @media(min-width:700px) and (orientation:landscape){
  html body #br.vm .brb{grid-template-columns:minmax(190px,27%) minmax(0,1fr)!important;gap:10px!important;padding:0 10px 8px!important}
- html body #br.vm #ls.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:14px!important}
+ html body #br.vm #ls.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
 }
-html body #br #ls.grid .ch .nm{font-size:14px!important;font-weight:600!important;line-height:1.25!important;-webkit-line-clamp:3!important}
+@media(min-width:1000px) and (orientation:landscape){
+ html body #br.vm #ls.grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+html body #br #ls.grid .ch .nm{font-size:13px!important;font-weight:600!important;line-height:1.25!important;-webkit-line-clamp:2!important}
+html body #br #ls.grid .ch .fv{width:26px!important;height:26px!important;font-size:14px!important;top:5px!important;right:5px!important}
 </style>
 <style id="glystv-web-netflix">
 /* ===== Versión WEB estilo Netflix (solo navegador; la app/APK lleva la clase "np" y no se toca) =====
