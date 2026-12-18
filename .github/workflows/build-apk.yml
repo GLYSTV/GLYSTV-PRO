@@ -30,6 +30,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Caché de Gradle (~/.gradle): evita volver a descargar todo de Maven en cada build.
+      - name: Configurar caché de Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Instalar Android SDK 36
         run: |
           SDKM="$(command -v sdkmanager || true)"
@@ -77,7 +81,7 @@ jobs:
           echo "KS_FP=$KS_FP" >> "$GITHUB_ENV"
           echo "GLYSTV_KEYSTORE=$KS" >> "$GITHUB_ENV"
 
-      # Reintenta hasta 3 veces: Maven/Google a veces responden 429 (temporal).
+      # build-glystv.sh ya reintenta Gradle por dentro (429 de Maven); este bucle solo cubre fallos de otro tipo.
       - name: Compilar GLYSTV-PRO
         env:
           BUILD_NUMBER: ${{ env.BN }}
@@ -86,7 +90,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           ok=0
-          for i in 1 2 3; do
+          for i in 1 2; do
             if bash build-glystv.sh; then ok=1; break; fi
             echo "::warning::Intento $i falló, reintentando en 90 s..."
             sleep 90
