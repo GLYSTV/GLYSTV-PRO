@@ -1382,7 +1382,7 @@ public class PlayerActivity extends Activity {
   private String firstInfo = "";
   private final Runnable clear = () -> status.setText("");
 
-  private static final int ACCENT = Color.rgb(255,201,40);
+  private static final int ACCENT = Color.rgb(56,189,248); /* azul cielo */
   private long t0 = 0;
   private String retryInfo = "";
   private int nRetries = 0;
@@ -2154,7 +2154,7 @@ public class PlayerActivity extends Activity {
       h.setPadding((int) (20 * dn), (int) (18 * dn), (int) (20 * dn), (int) (12 * dn));
       col.addView(h);
       View line = new View(c);
-      line.setBackgroundColor(Color.rgb(255,201,40));
+      line.setBackgroundColor(ACCENT);
       col.addView(line, new android.widget.LinearLayout.LayoutParams(-1, (int) (2 * dn)));
       android.widget.LinearLayout box = new android.widget.LinearLayout(c);
       box.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -2171,8 +2171,10 @@ public class PlayerActivity extends Activity {
         t.setPadding((int) (20 * dn), (int) (15 * dn), (int) (20 * dn), (int) (15 * dn));
         t.setFocusable(true);
         t.setClickable(true);
-        t.setOnFocusChangeListener((view, f) ->
-            t.setBackgroundColor(f ? Color.rgb(255,201,40) : Color.TRANSPARENT));
+        t.setOnFocusChangeListener((view, f) -> {
+          t.setBackgroundColor(f ? ACCENT : Color.TRANSPARENT);
+          t.setTextColor(f ? Color.rgb(10,17,30) : Color.WHITE);
+        });
         t.setOnClickListener(view -> { dlg.dismiss(); if (l != null) l.onClick(dlg, w); });
         box.addView(t);
         if (first == null) first = t;
@@ -2202,9 +2204,9 @@ public class PlayerActivity extends Activity {
     it.add("Temporizador para dormir");
     it.add("Salto: " + (skipMs / 1000) + " s");
     it.add("Buffer: " + BUF_NAMES[bufferProfile()]);
-    it.add("Reproducir con IJK");
     it.add("Reproducir con VLC");
     it.add("Reproducir con MPV");
+    it.add("Reproducir con IJK");
     new SideMenu(this)
         .setTitle("Opciones")
         .setItems(it.toArray(new String[0]), (d, w) -> {
@@ -2215,9 +2217,9 @@ public class PlayerActivity extends Activity {
           else if (w == 4) pickSleep();
           else if (w == 5) pickSkip();
           else if (w == 6) pickBuffer();
-          else if (w == 7) launchAlt("ijk");
-          else if (w == 8) launchAlt("vlc");
-          else if (w == 9) launchAlt("mpv");
+          else if (w == 7) launchAlt("vlc");
+          else if (w == 8) launchAlt("mpv");
+          else if (w == 9) launchAlt("ijk");
         }).show();
   }
 
@@ -2954,7 +2956,7 @@ import java.util.ArrayList;
  * y la app sigue funcionando con normalidad.
  */
 public class AltPlayerActivity extends Activity implements SurfaceHolder.Callback {
-  private static final int ACCENT = Color.rgb(255,201,40);
+  private static final int ACCENT = Color.rgb(56,189,248); /* azul cielo */
   private static final String UA = "VLC/3.0.18 LibVLC/3.0.18";
   private static final long TIMEOUT_MS = 22000;
   private static final Object MPV_LOCK = new Object();
@@ -2964,7 +2966,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
   private FrameLayout root;
   private SurfaceView sv;
   private LinearLayout ovl;
-  private TextView tTitle, tEngine, tStatus, tTime, tHint;
+  private TextView tTitle, tEngine, tStatus, tTime, tHint, btnPlay, btnBack, btnFwd;
   private ProgressBar bar;
 
   private String[] urls = new String[0];
@@ -3174,34 +3176,6 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     View spacer = new View(this);
     ovl.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
 
-    /* Botones táctiles: atrasar / pausa-play / adelantar */
-    LinearLayout btns = new LinearLayout(this);
-    btns.setOrientation(LinearLayout.HORIZONTAL);
-    btns.setGravity(Gravity.CENTER);
-    String[] bl = {"⏪ " + skipSec + " s", "⏯", skipSec + " s ⏩"};
-    for (int bi = 0; bi < 3; bi++) {
-      final int which = bi;
-      TextView b = mkText(22, Color.WHITE);
-      b.setText(bl[bi]);
-      b.setGravity(Gravity.CENTER);
-      b.setBackgroundColor(Color.argb(150, 12, 10, 30));
-      b.setPadding((int) (22 * dn), (int) (10 * dn), (int) (22 * dn), (int) (10 * dn));
-      b.setClickable(true);
-      b.setFocusable(false);
-      b.setOnClickListener(v -> {
-        if (!started) return;
-        showOvl();
-        if (which == 0) seekBy(-skipSec);
-        else if (which == 1) togglePause();
-        else seekBy(skipSec);
-      });
-      LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-      blp.leftMargin = (int) (8 * dn);
-      blp.rightMargin = (int) (8 * dn);
-      btns.addView(b, blp);
-    }
-    ovl.addView(btns, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
     /* Barra de avance: se puede arrastrar con el dedo (películas y series) */
     android.widget.SeekBar sb = new android.widget.SeekBar(this);
     sb.setMax(1000);
@@ -3237,10 +3211,57 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     });
     bar = sb;
     ovl.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (36 * dn)));
+
+    /* Fila de abajo: tiempo | atrasar · pausa · adelantar | Ajustes */
+    LinearLayout row = new LinearLayout(this);
+    row.setOrientation(LinearLayout.HORIZONTAL);
+    row.setGravity(Gravity.CENTER_VERTICAL);
     tTime = mkText(15, Color.WHITE);
-    ovl.addView(tTime, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    row.addView(tTime, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+    LinearLayout btns = new LinearLayout(this);
+    btns.setOrientation(LinearLayout.HORIZONTAL);
+    btns.setGravity(Gravity.CENTER);
+    String[] bl = {"◀◀ " + skipSec + " s", "❚❚", skipSec + " s ▶▶"};
+    for (int bi = 0; bi < 3; bi++) {
+      final int which = bi;
+      TextView b = mkText(19, ACCENT);
+      b.setText(bl[bi]);
+      b.setGravity(Gravity.CENTER);
+      b.setBackgroundColor(Color.argb(150, 12, 10, 30));
+      b.setPadding((int) (20 * dn), (int) (8 * dn), (int) (20 * dn), (int) (8 * dn));
+      b.setClickable(true);
+      b.setFocusable(false);
+      b.setOnClickListener(v -> {
+        if (!started) return;
+        showOvl();
+        if (which == 0) seekBy(-skipSec);
+        else if (which == 1) togglePause();
+        else seekBy(skipSec);
+      });
+      if (which == 0) btnBack = b; else if (which == 1) btnPlay = b; else btnFwd = b;
+      LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+      blp.leftMargin = (int) (6 * dn);
+      blp.rightMargin = (int) (6 * dn);
+      btns.addView(b, blp);
+    }
+    row.addView(btns, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+    LinearLayout right = new LinearLayout(this);
+    right.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+    TextView cfg = mkText(17, ACCENT);
+    cfg.setText("⚙ Ajustes");
+    cfg.setGravity(Gravity.CENTER);
+    cfg.setBackgroundColor(Color.argb(150, 12, 10, 30));
+    cfg.setPadding((int) (18 * dn), (int) (8 * dn), (int) (18 * dn), (int) (8 * dn));
+    cfg.setClickable(true);
+    cfg.setFocusable(false);
+    cfg.setOnClickListener(v -> { showOvl(); showSettings(); });
+    right.addView(cfg, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    row.addView(right, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    ovl.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     tHint = mkText(12, Color.LTGRAY);
-    tHint.setText("OK pausa · ◀ ▶ ±" + skipSec + " s · ▲ audio · ▼ subtítulos · MENÚ aspecto · doble toque ±" + skipSec + " s");
+    tHint.setText(hintText());
     ovl.addView(tHint, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
     root.addView(ovl, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -3769,6 +3790,7 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
         }
         showOvl();
       }
+      if (btnPlay != null) btnPlay.setText(st == 2 ? "▶" : "❚❚");
       updateBar();
     } else if (st == 4) {
       failAttempt(started ? "error durante la reproducción" : "no pudo abrir el contenido");
@@ -3902,6 +3924,148 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     seekBy(dir * skipSec * mult);
   }
 
+  /* ===================== Ajustes (panel a un lado, igual que ExoPlayer) ===================== */
+  private String hintText() {
+    return "OK pausa · ◀ ▶ ±" + skipSec + " s · ▲ audio · ▼ subtítulos · MENÚ ajustes · doble toque ±" + skipSec + " s";
+  }
+
+  private void refreshSkipLabels() {
+    if (btnBack != null) btnBack.setText("◀◀ " + skipSec + " s");
+    if (btnFwd != null) btnFwd.setText(skipSec + " s ▶▶");
+    if (tHint != null) tHint.setText(hintText());
+  }
+
+  private class SideMenu {
+    private final android.content.Context c;
+    private String title = "";
+    private String[] items = new String[0];
+    private android.content.DialogInterface.OnClickListener l;
+    SideMenu(android.content.Context c) { this.c = c; }
+    SideMenu setTitle(String t) { title = t; return this; }
+    SideMenu setItems(String[] it, android.content.DialogInterface.OnClickListener l) { items = it; this.l = l; return this; }
+    void show() {
+      final android.app.Dialog dlg = new android.app.Dialog(c);
+      dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+      float dn = getResources().getDisplayMetrics().density;
+      LinearLayout col = new LinearLayout(c);
+      col.setOrientation(LinearLayout.VERTICAL);
+      col.setBackgroundColor(Color.rgb(10, 17, 30));
+      TextView hd = new TextView(c);
+      hd.setText(title.toUpperCase());
+      hd.setTextColor(ACCENT);
+      hd.setTextSize(15);
+      hd.setPadding((int) (20 * dn), (int) (18 * dn), (int) (20 * dn), (int) (12 * dn));
+      col.addView(hd);
+      View line = new View(c);
+      line.setBackgroundColor(ACCENT);
+      col.addView(line, new LinearLayout.LayoutParams(-1, (int) (2 * dn)));
+      LinearLayout box = new LinearLayout(c);
+      box.setOrientation(LinearLayout.VERTICAL);
+      android.widget.ScrollView scr = new android.widget.ScrollView(c);
+      scr.addView(box);
+      col.addView(scr, new LinearLayout.LayoutParams(-1, -1));
+      TextView first = null;
+      for (int i = 0; i < items.length; i++) {
+        final int w = i;
+        final TextView t = new TextView(c);
+        t.setText(items[i]);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(17);
+        t.setPadding((int) (20 * dn), (int) (15 * dn), (int) (20 * dn), (int) (15 * dn));
+        t.setFocusable(true);
+        t.setClickable(true);
+        t.setOnFocusChangeListener((view, f) -> {
+          t.setBackgroundColor(f ? ACCENT : Color.TRANSPARENT);
+          t.setTextColor(f ? Color.rgb(10, 17, 30) : Color.WHITE);
+        });
+        t.setOnClickListener(view -> { dlg.dismiss(); if (l != null) l.onClick(dlg, w); });
+        box.addView(t);
+        if (first == null) first = t;
+      }
+      dlg.setContentView(col);
+      android.view.Window win = dlg.getWindow();
+      if (win != null) {
+        win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        win.setGravity(Gravity.END | Gravity.TOP);
+        win.setLayout((int) (320 * dn), WindowManager.LayoutParams.MATCH_PARENT);
+        win.setDimAmount(0.35f);
+        win.getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+      }
+      dlg.show();
+      if (first != null) first.requestFocus();
+    }
+  }
+
+  private void showSettings() {
+    if (finalFail) return;
+    final ArrayList<String> it = new ArrayList<>();
+    final ArrayList<String> act = new ArrayList<>();
+    it.add("Audio"); act.add("audio");
+    it.add("Subtítulos"); act.add("sub");
+    it.add("Aspecto: " + ASP[aspect]); act.add("aspect");
+    it.add("Salto: " + skipSec + " s"); act.add("skip");
+    it.add("Temporizador para dormir"); act.add("sleep");
+    String[] names = {"vlc", "mpv", "ijk"};
+    String[] labels = {"VLC", "MPV", "IJK"};
+    for (int i = 0; i < names.length; i++) {
+      if (names[i].equals(engine)) continue;
+      it.add("Reproducir con " + labels[i]);
+      act.add("eng:" + names[i]);
+    }
+    new SideMenu(this).setTitle("Opciones")
+        .setItems(it.toArray(new String[0]), (d, w) -> {
+          String a = act.get(w);
+          if (a.equals("audio")) cycleTrack(true);
+          else if (a.equals("sub")) cycleTrack(false);
+          else if (a.equals("aspect")) cycleAspect();
+          else if (a.equals("skip")) pickSkip();
+          else if (a.equals("sleep")) pickSleep();
+          else if (a.startsWith("eng:")) switchEngine(a.substring(4));
+        }).show();
+  }
+
+  private void pickSkip() {
+    final int[] secs = {10, 30, 60};
+    new SideMenu(this).setTitle("Salto de retroceso/avance")
+        .setItems(new String[]{"10 segundos", "30 segundos", "60 segundos"}, (d, w) -> {
+          skipSec = secs[w];
+          getSharedPreferences("glystv_prefs", MODE_PRIVATE).edit().putInt("skip", skipSec * 1000).apply();
+          refreshSkipLabels();
+        }).show();
+  }
+
+  private void pickSleep() {
+    final int[] mins = {0, 15, 30, 45, 60, 90};
+    new SideMenu(this).setTitle("Temporizador para dormir")
+        .setItems(new String[]{"Desactivado", "15 minutos", "30 minutos", "45 minutos", "60 minutos", "90 minutos"}, (d, w) -> {
+          NativePlayerPlugin.sleepSet(mins[w]);
+          say(mins[w] > 0 ? "Se detendrá en " + mins[w] + " min" : "Temporizador desactivado");
+        }).show();
+  }
+
+  /* Cambia a otro motor (VLC / MPV / IJK) retomando la película donde iba */
+  private void switchEngine(String name) {
+    try {
+      long pos = 0;
+      if (!isLive) { long p = curPos(); if (p > 0) pos = p; }
+      android.content.Intent i = new android.content.Intent(this, AltPlayerActivity.class);
+      i.putExtra("url", urls[0]);
+      i.putExtra("urls", urls);
+      i.putExtra("title", title);
+      i.putExtra("engine", name);
+      i.putExtra("pos", pos);
+      destroyed = true;  /* detiene el sondeo de este motor antes de abrir el otro */
+      releaseEngines();
+      startActivity(i);
+      finish();
+    } catch (Throwable t) {
+      destroyed = false;
+      say("No se pudo cambiar de reproductor");
+    }
+  }
+
   private void cycleAspect() {
     aspect = (aspect + 1) % ASP.length;
     try {
@@ -3967,6 +4131,8 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
             if (e.getRepeatCount() == 0) cycleTrack(false);
             return true;
           case KeyEvent.KEYCODE_MENU:
+            if (e.getRepeatCount() == 0) showSettings();
+            return true;
           case KeyEvent.KEYCODE_INFO:
             if (e.getRepeatCount() == 0) cycleAspect();
             return true;
