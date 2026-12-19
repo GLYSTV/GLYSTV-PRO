@@ -929,28 +929,11 @@ public class NativePlayerPlugin extends Plugin {
     return null;
   }
 
-  private String preferFormat(String u) {
-    try {
-      String h = android.net.Uri.parse(u).getHost();
-      String pref = h == null ? "" : getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).getString("fmt3_" + h, "");
-      String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
-      if (!pref.isEmpty() && (x.equals("m3u8") || x.equals("ts")) && !x.equals(pref)) {
-        String alt = altUrl(u);
-        if (alt != null) return alt;
-      }
-    } catch (Exception ex) { /* opcional */ }
-    return u;
-  }
+  /* Respeta el orden que entrega la web: M3U8 primero y TS después. */
+  private String preferFormat(String u) { return u; }
 
-  private void rememberFormat(String u) {
-    try {
-      if (u == null) return;
-      String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
-      String h = android.net.Uri.parse(u).getHost();
-      if (h != null && x.equals("ts"))
-        getActivity().getSharedPreferences("glystv_prefs", android.content.Context.MODE_PRIVATE).edit().putString("fmt3_" + h, x).apply();
-    } catch (Exception ex) { /* opcional */ }
-  }
+  /* No guardar TS como preferencia: M3U8 debe seguir siendo siempre el primer intento en vivo. */
+  private void rememberFormat(String u) { /* orden fijo M3U8 -> TS */ }
 
   /* ===== Controles de pantalla completa: Volver, Opciones, Pantalla, Favorito, Audio, Aspecto ===== */
   private android.graphics.drawable.Drawable btnBg(boolean focus, boolean hl) {
@@ -2446,27 +2429,11 @@ public class PlayerActivity extends Activity {
   }
 
   /* Guarda qué formato (m3u8 o ts) funcionó en este servidor para usarlo primero */
-  private void rememberFormat() {
-    try {
-      String x = extOf(url).toLowerCase(java.util.Locale.ROOT);
-      String h = android.net.Uri.parse(url).getHost();
-      if (h != null && x.equals("ts"))
-        getSharedPreferences("glystv_prefs", MODE_PRIVATE).edit().putString("fmt3_" + h, x).apply();
-    } catch (Exception ex) { /* opcional */ }
-  }
+  /* No guardar TS como preferencia: M3U8 debe seguir siendo siempre el primer intento en vivo. */
+  private void rememberFormat() { /* orden fijo M3U8 -> TS */ }
 
-  private String preferFormat(String u) {
-    try {
-      String h = android.net.Uri.parse(u).getHost();
-      String pref = h == null ? "" : getSharedPreferences("glystv_prefs", MODE_PRIVATE).getString("fmt3_" + h, "");
-      String x = extOf(u).toLowerCase(java.util.Locale.ROOT);
-      if (!pref.isEmpty() && (x.equals("m3u8") || x.equals("ts")) && !x.equals(pref)) {
-        String alt = altUrl(u);
-        if (alt != null) return alt;
-      }
-    } catch (Exception ex) { /* opcional */ }
-    return u;
-  }
+  /* M3U8 se intenta primero porque la web ya ordena los canales; TS queda como alternativa. */
+  private String preferFormat(String u) { return u; }
 
   private String extOf(String u) {
     try {
@@ -2540,15 +2507,8 @@ public class PlayerActivity extends Activity {
       String base = q >= 0 ? u.substring(0, q) : u;
       String rest = q >= 0 ? u.substring(q) : "";
       String low = base.toLowerCase(java.util.Locale.ROOT);
-      /* Películas y series: si el formato original falla, prueba .m3u8 (o .mp4 si ya era m3u8) */
-      if (low.contains("/series/") || low.contains("/movie/")) {
-        int dot = base.lastIndexOf('.');
-        if (dot > base.lastIndexOf('/')) {
-          String ex = low.substring(dot + 1);
-          String ne = ex.equals("m3u8") ? "mp4" : "m3u8";
-          return base.substring(0, dot + 1) + ne + rest;
-        }
-      }
+      /* Películas y series: conservar siempre la extensión y URL original del proveedor. */
+      if (low.contains("/series/") || low.contains("/movie/")) return null;
       if (low.endsWith(".m3u8")) return base.substring(0, base.length() - 5) + ".ts" + rest;
       if (low.endsWith(".ts")) return base.substring(0, base.length() - 3) + ".m3u8" + rest;
     } catch (Exception ex) { /* opcional */ }
@@ -2632,7 +2592,7 @@ public class PlayerActivity extends Activity {
     failNext(info);
   }
 
-  /* Siguiente salida del canal; al final prueba .m3u8/.ts una vez y luego muestra el error */
+  /* En TV en vivo prueba M3U8 y después TS; películas/series conservan el formato original. */
   /* Abre VLC o MPV cuando ExoPlayer no puede (o cuando el usuario lo elige en Opciones) */
   private boolean launchAlt(String engineName) {
     try {
@@ -2838,15 +2798,9 @@ public class PlayerActivity extends Activity {
   private boolean memChecked = false;
 
   private void start() {
-    /* Si en este canal ya funcionó otro reproductor (IJK/VLC/MPV) y ExoPlayer falló, abrir directo con ese */
-    if (!memChecked) {
-      memChecked = true;
-      String me = NetKit.engGet(this, url);
-      if (me != null) {
-        status.setText("Abriendo con " + me.toUpperCase() + " (funcionó antes en este canal)…");
-        if (launchAlt(me)) return;
-      }
-    }
+    /* Orden fijo solicitado: ExoPlayer primero; ante fallo, VLC y después MPV.
+       No saltar a un motor guardado anteriormente (por ejemplo IJK), para respetar ese orden. */
+    memChecked = true;
     t0 = android.os.SystemClock.elapsedRealtime();
     triedTs = false;
     sniffed = false;
@@ -3123,20 +3077,25 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
     } catch (Throwable ex) { skipSec = 10; }
     String first = getIntent().getStringExtra("engine");
 
-    /* Orden de intentos (decodificación por hardware primero, IJK por software al final):
-       - Normal / VLC:  VLC con hasta 2 enlaces -> MPV -> IJK
-       - MPV elegido a mano: solo MPV (se respeta la elección)
-       - IJK elegido a mano o recordado para este canal: IJK -> VLC -> MPV */
-    if ("ijk".equals(first)) {
+    /* Respaldo automático solicitado: si ExoPlayer falla, probar VLC y después MPV.
+       Se conserva la URL original; el formato solo cambia en TV en vivo si la lista trae TS como alternativa. */
+    if ("mpv".equals(first)) {
+      attempts.add(new String[]{"mpv", urls[0]});
+    } else if ("ijk".equals(first)) {
+      /* Compatibilidad con instalaciones antiguas que aún envíen engine=ijk. */
       attempts.add(new String[]{"ijk", urls[0]});
       attempts.add(new String[]{"vlc", urls[0]});
       attempts.add(new String[]{"mpv", urls[0]});
-    } else if ("mpv".equals(first)) {
-      attempts.add(new String[]{"mpv", urls[0]});
     } else {
-      for (int i = 0; i < urls.length && i < 2; i++) attempts.add(new String[]{"vlc", urls[i]});
+      /* VLC puede probar M3U8 y luego TS solo en TV en vivo; VOD conserva su enlace original. */
+      String u0 = urls[0] == null ? "" : urls[0].toLowerCase(java.util.Locale.ROOT);
+      boolean liveUrl = !(u0.contains("/movie/") || u0.contains("/series/"));
+      if (liveUrl) {
+        for (int i = 0; i < urls.length && i < 2; i++) attempts.add(new String[]{"vlc", urls[i]});
+      } else {
+        attempts.add(new String[]{"vlc", urls[0]});
+      }
       attempts.add(new String[]{"mpv", urls[0]});
-      attempts.add(new String[]{"ijk", urls[0]});
     }
 
     buildUi();

@@ -1,0 +1,18 @@
+GLYSTVPRO — AJUSTE DE REPRODUCCIÓN (19-12-2026)
+
+Cambios aplicados tomando como referencia la arquitectura de ULTRA 4K y la decisión acordada:
+
+1. TV en vivo: M3U8 es el primer intento; TS queda como alternativa.
+2. Películas: se conserva exactamente la URL y extensión entregada por el servidor.
+3. Series: se conserva exactamente la URL y extensión entregada por el servidor.
+4. Reproductores: ExoPlayer es el principal; si no puede reproducir, se intenta VLC y después MPV. Se desactivó el salto automático a un motor guardado anteriormente (como IJK) para respetar siempre este orden.
+5. Para TV en vivo, VLC puede probar la URL M3U8 y luego la URL TS recibida. En películas y series, VLC/MPV reciben el enlace original.
+6. Se desactivó la preferencia persistente por TS para que una reproducción anterior no cambie el orden y M3U8 siga siendo el primer intento.
+
+Se conservaron el nombre GLYSTVPRO, la interfaz, el inicio de sesión, la conexión al servidor y el resto de funciones del proyecto.
+
+Archivos principales modificados:
+- index.html
+- build-glystv.sh
+
+Para generar la APK, ejecutar el workflow de compilación de GLYSTVPRO en GitHub Actions. Esta entrega contiene el proyecto fuente completo; no es una APK ya compilada.

@@ -1129,8 +1129,8 @@ var GLYSTV_SERVERS=[
 ];
 /* ===== v27: carrera de servidores + caché de canales (entrada instantánea) ===== */
 function lcHash(u,p){var h=5381,t=u+'|'+p;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
-/* Orden de formatos de canales en vivo: .ts primero (señal original, máxima resolución); .m3u8 queda de respaldo */
-function fmtOrder(a){var r=(a||[]).slice();r.sort(function(x,y){return (x==='ts'?0:1)-(y==='ts'?0:1)});return r}
+/* Orden de formatos de canales en vivo: M3U8 primero; TS como respaldo. Películas y series conservan la URL original del servidor. */
+function fmtOrder(a){var r=(a||[]).slice();r.sort(function(x,y){return (x==='m3u8'?0:1)-(y==='m3u8'?0:1)});return r}
 function liveCacheSave(sv_,u,p,fmts,groups,rows){
 try{localStorage.setItem('pro_lc',JSON.stringify({k:lcHash(u,p),s:sv_,t:Date.now(),f:fmts,g:groups,c:rows}))}
 catch(e){try{localStorage.removeItem('pro_lc')}catch(e2){}}
@@ -1553,12 +1553,8 @@ if(e.name=='NotAllowedError'){toast('Pulsa ▶ para reproducir');return}
 pErr('El navegador rechazó la reproducción',(e.name||'Error')+': '+(e.message||''),c.url)}
 
 /* ---------- Reproducción con alternativas (mp4 / m3u8 / mkv) ---------- */
-function altUrls(c){var m=/^(.*\/(?:movie|series)\/[^\/]+\/[^\/]+\/\d+)\.([a-z0-9]+)(\?.*)?$/i.exec(String(c.url||''));if(!m||c.type==='live')return [];var cur=m[2].toLowerCase(),q=m[3]||'';var base=m[1],out=[];function add(b,e){var u=b+'.'+e+q;if(u!==String(c.url)&&out.indexOf(u)<0)out.push(u)}
-var hb=null;try{var X0=new URL(base);if(X0.protocol==='http:'&&(X0.port===''||X0.port==='80')){X0.protocol='https:';X0.port='';hb=X0.origin+X0.pathname}}catch(e){}
-if(hb&&/^https:/i.test(location.protocol))add(hb,cur);
-['mp4','m3u8','mkv'].forEach(function(e){if(e!==cur)add(base,e)});
-if(hb)['mp4','m3u8','mkv'].forEach(function(e){add(hb,e)});
-return out}
+/* VOD: no inventar extensiones alternativas. Películas y series usan exactamente el formato entregado por el servidor. */
+function altUrls(c){return []}
 function nextAlt(c,seq,why){if(!c||S.cur!==c||seq!==playSeq)return false;var u=c._alts&&c._alts.shift();if(!u)return false;try{toast('Probando otro formato…')}catch(e){}console.warn('[GLYSTV] formato alterno',why,mask(u));startSrc(c,seq,u);return true}
 function startSrc(c,seq,u){
 if(hls){try{hls.destroy()}catch(e){}hls=null}
@@ -1694,7 +1690,7 @@ var XR={
  liv:{t:'Ajustes de canales en vivo',r:[['spf','Deportes y eventos primero',[['1','Sí'],['0','No']]],['num','Mostrar número de canal',[['1','Sí'],['0','No']]]]},
  lng:{t:'Cambiar idioma',r:[['lang','Idioma de los menús',[['es','Español'],['en','English']]]]},
  ext:{t:'Reproductores externos',r:[['ext','Abrir contenido con',[['','La app'],['vlc','VLC'],['mx','MX Player'],['copy','Copiar enlace']]]]},
- vfm:{t:'Motor de reproducción',r:[['vlcf','Abrir películas y series con',[['0','Automático (ExoPlayer; pasa a VLC si tarda)'],['1','VLC primero']]]]},
+ vfm:{t:'Motor de reproducción',r:[['vlcf','Abrir películas y series con',[['0','Automático (ExoPlayer → VLC → MPV)'],['1','VLC primero']]]]},
  tfm:{t:'Formato de hora',r:[['tf','Formato',[['24','24 horas'],['12','12 horas']]]]},
  aut:{t:'Actualización automática',r:[['auto','Actualizar canales y contenido',[['0','Desactivado'],['6','Cada 6 h'],['12','Cada 12 h'],['24','Cada 24 h']]]]}
 };
