@@ -3088,8 +3088,8 @@ public class AltPlayerActivity extends Activity implements SurfaceHolder.Callbac
       attempts.add(new String[]{"mpv", urls[0]});
     } else {
       /* VLC puede probar M3U8 y luego TS solo en TV en vivo; VOD conserva su enlace original. */
-      String u0 = urls[0] == null ? "" : urls[0].toLowerCase(java.util.Locale.ROOT);
-      boolean liveUrl = !(u0.contains("/movie/") || u0.contains("/series/"));
+      String lu = urls[0] == null ? "" : urls[0].toLowerCase(java.util.Locale.ROOT);
+      boolean liveUrl = !(lu.contains("/movie/") || lu.contains("/series/"));
       if (liveUrl) {
         for (int i = 0; i < urls.length && i < 2; i++) attempts.add(new String[]{"vlc", urls[i]});
       } else {
